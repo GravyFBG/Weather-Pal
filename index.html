@@ -162,6 +162,7 @@ body[data-look=pixel]{--big:'Jersey 15',system-ui,sans-serif}body[data-look=pixe
  <section><h2>Location</h2><div id="saved"></div><br><input id="q" type="search" placeholder="Add a US city or ZIP" aria-label="Search US city or ZIP"><div id="hits" aria-live="polite"></div></section>
  <section><h2>Get new data every</h2><div class="seg" id="every"></div><p class="note" style="margin:8px 0">Longer saves battery and data. Storm warnings wait for it too, so use 5 minutes in bad weather.</p><div class="rf"><button id="now">Refresh now</button><span class="note" id="fetched"></span></div></section>
  <section><h2>Units</h2><div class="seg" id="units"></div></section>
+ <section><h2>App version</h2><div class="rf"><span id="ver"></span><button id="reload">Get the latest version</button></div></section>
  <section><h2>Preview a scene</h2><select id="pv" aria-label="Preview a scene"></select></section>
  <p class="note">Radar: NOAA/NWS via Iowa Environmental Mesonet. Forecast: <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo.com</a> (CC BY 4.0). Alerts: National Weather Service. Map labels: OpenFreeMap, OpenStreetMap. Land photos: USDA and USGS The National Map. Clouds: CIRA/NOAA and NASA GIBS. Rain, snow and ice colors are a best guess from temperature. Motion between scans and all projections are estimates. For warnings and safety decisions, rely on the National Weather Service.</p>
 </div></dialog>
@@ -760,4 +761,8 @@ head();buildLayers();legend();locate();
 function refreshAll(){fetchedAt=Date.now();nextAt=fetchedAt+S.every*6e4;loadRadar();refreshRadar();overlays();if(Date.now()-weatherAt>=Math.max(S.every,15)*6e4-3e4||!W)loadWeather();else loadAlerts()}
 async function refreshRadar(){for(const k in R.L){const l=R.L[k];if(l.pend||!l.set)continue;const g=l.gen;R.checks=(R.checks||0)+1;progress();plan(k).then(f=>{if(g==l.gen&&f[f.length-1].t!=l.set.last)loadLayer(k,true);else if(!l.set.P.rgb)precip(l.set)}).catch(retrySoon).finally(()=>{R.checks--;progress()})}}
 const due=()=>{if(!document.hidden&&Date.now()>=nextAt)refreshAll()};setInterval(due,15e3);document.addEventListener('visibilitychange',due);
+
+const VERSION='1.4, December 25, 2026';$('#ver').textContent=VERSION;
+$('#reload').onclick=()=>location.reload();if(DEMO)$('#reload').hidden=true;
+if('serviceWorker'in navigator&&isSecureContext&&!DEMO)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 </script></body></html>

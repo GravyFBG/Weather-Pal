@@ -6,15 +6,15 @@ A live US weather app built around the radar: smooth storm animation, stackable 
 
 - Runs entirely in the browser (installable as a home-screen app). Hosted on GitHub Pages.
 - US only.
-- Everything shown is live, so it needs an internet connection. It doesn't work offline.
+- Everything shown is live, so it needs an internet connection. With no signal the app opens, but has nothing to show.
 - No account, no sign-in, no API keys, no Google Cloud setup.
 - No server of its own, no AI, no ads, no tracking.
 
 ## Files
 Everything sits at the top level of the repo:
-`index.html`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `icon-maskable.png`, `apple-touch-icon.png`, `README.md`.
+`index.html`, `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `icon-maskable.png`, `apple-touch-icon.png`, `README.md`.
 
-The whole app is in `index.html`.
+The whole app is in `index.html`. `sw.js` makes sure the newest version opens.
 
 ## Turning on GitHub Pages
 Repo → **Settings** → **Pages** → Source: **Deploy from a branch** → Branch: **main**, folder **/ (root)** → Save. After a minute the app is at `https://gravyfbg.github.io/Weather-Pal/`.
@@ -68,7 +68,7 @@ These are free services with no guarantee they stay up. Open-Meteo's free servic
 - Clearing the browser's data for the site erases all of it.
 
 ## Updating
-Upload the changed files to the repo. GitHub can take a few minutes to show the new version; reload the page if it still looks old. Settings saved on the phone are never touched by an update.
+Upload the changed files to the repo. GitHub can take a few minutes to put the new version up. Then open the app, or use **Settings › App version › Get the latest version**. The version number and date there tell you which one you're running. Settings saved on the phone are never touched by an update.
 
 ## Troubleshooting
 - **"Radar server is not answering":** the radar source is down or busy. The app tries again every 2 minutes while it's open.
