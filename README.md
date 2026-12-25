@@ -1,0 +1,78 @@
+# Weather Pal
+
+**Use the app:** https://gravyfbg.github.io/Weather-Pal/
+
+A live US weather app built around the radar: smooth storm animation, stackable radar and satellite layers, warnings, a 24-hour and 7-day forecast, and a little animated world that matches your weather. 3 themes: Pixel, Cute and Modern.
+
+- Runs entirely in the browser (installable as a home-screen app). Hosted on GitHub Pages.
+- US only.
+- Everything shown is live, so it needs an internet connection. It doesn't work offline.
+- No account, no sign-in, no API keys, no Google Cloud setup.
+- No server of its own, no AI, no ads, no tracking.
+
+## Files
+Everything sits at the top level of the repo:
+`index.html`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `icon-maskable.png`, `apple-touch-icon.png`, `README.md`.
+
+The whole app is in `index.html`.
+
+## Turning on GitHub Pages
+Repo → **Settings** → **Pages** → Source: **Deploy from a branch** → Branch: **main**, folder **/ (root)** → Save. After a minute the app is at `https://gravyfbg.github.io/Weather-Pal/`.
+
+## First run
+1. Open the site and allow location, or pick a city in **Settings › Location**.
+2. Add to home screen: Chrome ⋮ → **Add to home screen** (or **Install app**). On iPhone: Safari → Share → **Add to Home Screen**.
+
+## Using the radar
+- **Layers** has a checkbox for each layer and a strength slider beside it. Check as many as you want.
+  - **Radar:** rain and snow, an unfiltered version, the closest station up close, storm winds, storm height, and future radar.
+  - **Satellite:** photos of the land, real-color clouds, infrared clouds and water vapor.
+  - **Also on the map:** warnings, storm cells, storm reports, radar stations, range rings and county lines.
+- A small **Loading radar** or **Updating radar** badge shows while new pictures come in. You can keep using the map.
+- Tap anywhere on the map to see what's falling there, plus any warning or storm at that spot.
+- Rain runs green to red, snow is blue, ice is pink.
+- On wide screens, drag the bar between the forecast and the radar to resize them. **Full screen** hides everything but the radar. The scene has its own full screen button.
+- **+** and **−** zoom, **Default** goes back to the normal zoom, and **Me** goes back to your location.
+
+## Battery and data
+- **Settings › Get new data every** sets how often the app checks for new data: 5, 10, 15, 30 or 60 minutes. **Refresh now** checks right away. Moving the map or changing layers still loads what's needed.
+- Storm warnings follow the same schedule. Use 5 minutes when the weather is bad.
+- A refresh downloads only the radar pictures the app doesn't already have. The forecast is checked at most every 15 minutes.
+- The scene draws at 20 frames a second at most, the radar at 60. Neither one draws while it's off screen.
+
+## Rain in the next 30 minutes
+When rain, snow or ice is over you or headed your way within 30 minutes, the forecast shows a graph of how hard it may fall: light, moderate or heavy. It comes from sliding the newest radar picture along the way the storm is moving. On a dry day there's no graph, just a sentence.
+
+## What's real and what's a guess
+- Radar pictures arrive every few minutes. The movement between them is estimated so it plays smoothly.
+- Rain, snow and ice colors are a best guess from temperature.
+- Future radar and the rain graph are forecasts. They can be wrong.
+- **For warnings and safety decisions, rely on the National Weather Service.**
+
+## Where the data comes from
+| What | Source |
+|---|---|
+| Radar, warnings on the map, storm cells and reports, infrared and water vapor clouds | NOAA / National Weather Service, through the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) |
+| Forecast, temperatures for rain/snow colors, city search | [Open-Meteo](https://open-meteo.com/) (CC BY 4.0) |
+| Alerts for your location, city name | [National Weather Service](https://www.weather.gov/) |
+| Real-color clouds | CIRA/NOAA, through NASA GIBS |
+| Land photos | USDA and USGS, The National Map |
+| Roads and labels | [OpenFreeMap](https://openfreemap.org/), © OpenMapTiles, data from OpenStreetMap |
+| Map software | MapLibre GL JS |
+
+These are free services with no guarantee they stay up. Open-Meteo's free service is for non-commercial use only, so the forecast needs a paid plan or a different source before the app makes any money.
+
+## Your data
+- Theme, saved cities, layers and your last location are saved only in your browser on that device. They don't sync between devices.
+- To get your weather, the app sends your location to Open-Meteo and the National Weather Service. The map services can see which area you're looking at.
+- Clearing the browser's data for the site erases all of it.
+
+## Updating
+Upload the changed files to the repo. GitHub can take a few minutes to show the new version; reload the page if it still looks old. Settings saved on the phone are never touched by an update.
+
+## Troubleshooting
+- **"Radar server is not answering":** the radar source is down or busy. The app tries again every 2 minutes while it's open.
+- **"Pick a city" instead of your weather:** location is blocked or wasn't answered. Allow it for the site in the browser's settings, or choose a city in Settings › Location.
+- **"Forecast did not load":** Open-Meteo is busy, or this internet connection used up its free daily limit. The app tries again every minute.
+- **"No radar on this browser":** the map needs 3D graphics (WebGL 2). Turn on hardware acceleration in the browser's settings, or try another browser.
+- **Land photos look soft up close:** that's as sharp as the free government photos get.
