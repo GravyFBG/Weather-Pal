@@ -431,12 +431,22 @@ const words=(d,k='rain')=>d<10?'Nothing falling':d<18&&k=='rain'?'Very light rai
 // strength -> height on the graph: 0 to 1 light, 1 to 2 moderate, 2 to 3 heavy
 const START={rain:20,snow:12,ice:15};
 const height=(d,k)=>{const[,a,b,c]=STEPS[k],z=START[k]-2;return d<=z?0:d<a?(d-z)/(a-z):d<b?1+(d-a)/(b-a):Math.min(2.95,2+(d-b)/(c-b)*.8)};
-function rainGraph(q,k){const n=Math.min(30,q.length-1),sm=i=>{let a=0,c=0;for(let j=Math.max(0,i-1);j<=Math.min(q.length-1,i+1);j++){a+=height(q[j],k);c++}return a/c},Y=[];for(let i=0;i<=n;i++)Y.push(102-34*sm(i));
+// a slight drift in the line: next to nothing at Now, about 2 pixels by 30 minutes, because the guess gets looser.
+// Dry stretches stay flat, and new data eases in instead of jumping.
+const Wg={to:null,cur:null,t:0,on:false,seen:true};
+const wgSee=new IntersectionObserver(e=>Wg.seen=e[e.length-1].isIntersecting);
+function wgDraw(n,dt){const g=$('.rg');if(!g||!Wg.to)return false;const to=Wg.to;if(!Wg.cur||Wg.cur.length!=to.length)Wg.cur=to.slice();const e=1-Math.exp(-dt/350),T=n/1e3;let p='';
+ for(let i=0;i<to.length;i++){Wg.cur[i]+=(to[i]-Wg.cur[i])*e;const y=Wg.cur[i],a=(.2+1.8*i/30)*Math.min(1,(102-y)/14);p+=(i?'L':'M')+i*10+' '+Math.min(102,y+a*(.6*Math.sin(T*.9+i*.42)+.4*Math.sin(T*.53-i*.27))).toFixed(2)}
+ g.querySelector('.ln').setAttribute('d',p);g.querySelector('.ar').setAttribute('d',p+`L${(to.length-1)*10} 102L0 102Z`);return true}
+function wgLoop(n){if(n-Wg.t<49){requestAnimationFrame(wgLoop);return}const dt=Math.min(200,n-Wg.t);Wg.t=n;if(!$('.rg')){Wg.on=false;Wg.cur=null;return}
+ const go=!document.hidden&&Wg.seen&&getComputedStyle($('#world')).visibility!='hidden'&&!document.body.classList.contains('sfull');if(go)wgDraw(n,dt);setTimeout(()=>requestAnimationFrame(wgLoop),go?36:500)}
+function wgStart(){const g=$('.rg');if(!g){Wg.cur=null;return}wgSee.disconnect();wgSee.observe(g);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;wgDraw(performance.now(),0);if(!Wg.on){Wg.on=true;requestAnimationFrame(wgLoop)}}
+function rainGraph(q,k){const n=Math.min(30,q.length-1),sm=i=>{let a=0,c=0;for(let j=Math.max(0,i-1);j<=Math.min(q.length-1,i+1);j++){a+=height(q[j],k);c++}return a/c},Y=[];for(let i=0;i<=n;i++)Y.push(102-34*sm(i));Wg.to=Y;
  let p=`M0 ${Y[0].toFixed(1)}`;for(let i=1;i<=n;i++)p+=`L${i*10} ${Y[i].toFixed(1)}`;
  const tk=[5,10,15,20,25].map(m=>`<path class="ax" d="M${m*10} 102v5"/>`).join('');
  return`<div class="rg ${k}"><div class="yl" aria-hidden="true"><span>Heavy</span><span>Moderate</span><span>Light</span></div><svg viewBox="0 0 300 102" preserveAspectRatio="none" aria-hidden="true"><path class="gl" d="M0 34H300"/><path class="gl" d="M0 68H300"/><path class="ar" d="${p}L${n*10} 102L0 102Z"/><path class="ln" d="${p}"/><path class="ax" d="M0 102H300"/>${tk}</svg><div class="xl" aria-hidden="true"><span style="left:0">Now</span><span style="left:33.33%">10 min</span><span style="left:66.67%">20 min</span><span style="left:100%">30 min</span></div></div>`}
 // slide the newest scan along its motion to estimate what falls at home, minute by minute
-function nowcast(){const box=$('#nowcast'),s=prim(),put1=h=>{if(box._h!==h){box._h=h;box.innerHTML=h}};R.overhead=null;const none=h=>{put1(h||'');scene()};if(!home)return none();if(!s||!s.flows.length)return none(['mrms','comp','n0b'].some(k=>on(k)&&R.L[k]&&R.L[k].ask&&!R.L[k].err)?'Checking the radar for rain near you.':'');
+function nowcast(){const box=$('#nowcast'),s=prim(),put1=h=>{if(box._h!==h){box._h=h;box.innerHTML=h;wgStart()}};R.overhead=null;const none=h=>{put1(h||'');scene()};if(!home)return none();if(!s||!s.flows.length)return none(['mrms','comp','n0b'].some(k=>on(k)&&R.L[k]&&R.L[k].ask&&!R.L[k].err)?'Checking the radar for rain near you.':'');
  const[x,y]=merc(home.lon,home.lat),u=(x-s.r.box[0])/s.r.box[2],v=(y-s.r.box[1])/s.r.box[3];if(u<.02||v<.02||u>.98||v>.98)return none();
  const L=s.frames[s.frames.length-1],f=s.flows[s.flows.length-1],d=flowAt(f,u,v),age=Math.max(0,(Date.now()-L.t)/6e4),wet=m=>{let n=0,p=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const q=pix(s,L,u-d[0]*m/f.dt+i/s.W,v-d[1]*m/f.dt+j/s.H);if(q<0)return null;n++;p+=dbz(q)}return p/n};
  if(age>30)return none('Rain timing is paused because the radar picture is over 30 minutes old. Use Refresh now in Settings.');
@@ -731,18 +741,18 @@ function buildSet(){const b=$('#saved');b.textContent='';b.append(opt('radio','l
 let qd;$('#q').oninput=e=>{clearTimeout(qd);const v=e.target.value.trim(),h=$('#hits');if(v.length<2){h.textContent='';return}qd=setTimeout(async()=>{try{const j=await get(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(v)}&count=6&countryCode=US`);if(e.target.value.trim()!=v)return;h.textContent='';if(!j.results)h.innerHTML=`<p class="note">${DEMO?'The demo only knows 30 big cities. Try Dallas or Boston.':'No US match. Try the city name alone, without the state.'}</p>`;for(const r of j.results||[]){const n=r.name+(r.admin1?', '+r.admin1:''),b=el('button',esc(n)+(r.admin2?` <small class="note">${esc(r.admin2)}</small>`:''));b.onclick=()=>{let i=S.saved.findIndex(s=>s.name==n);if(i<0)i=S.saved.push({name:n,lat:r.latitude,lon:r.longitude})-1;S.loc=i;save();e.target.value='';h.textContent='';buildSet();locate();$('#dset').close()};h.append(b)}}catch{h.innerHTML='<p class="note">Search did not load. Check your connection and try again.</p>'}},350)};
 $('#bset').onclick=()=>{buildSet();$('#dset').showModal()};$('#blay').onclick=$('#prod').onclick=()=>{buildLayers();$('#dlay').showModal()};
 document.querySelectorAll('dialog').forEach(d=>{d.querySelector('.cl').onclick=()=>d.close();d.onclick=e=>{if(e.target==d)d.close()}});
-const fly=(z=6.6)=>home&&R.map&&R.map.easeTo({center:[home.lon,home.lat],zoom:z,duration:700});$('#bhome').onclick=()=>home?fly():(buildSet(),$('#dset').showModal());
+const fly=(z=7.6)=>home&&R.map&&R.map.easeTo({center:[home.lon,home.lat],zoom:z,duration:700});$('#bhome').onclick=()=>home?fly():(buildSet(),$('#dset').showModal());
 // full screen for the radar ('full') or the scene ('sfull'); also hides the browser's own bars where that is allowed
 const FULL={full:['#bfull','Full screen'],sfull:['#bscene','Full screen']};
 function full(k,v){document.body.classList.toggle(k,v);const b=$(FULL[k][0]);b.textContent=v?'Exit full screen':FULL[k][1];b.setAttribute('aria-pressed',v);if(v)tab(k=='full'?'radar':'world');try{if(v&&!document.fullscreenElement)document.documentElement.requestFullscreen?.()?.catch(()=>{});else if(!v&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch{}}
 const isFull=k=>document.body.classList.contains(k),unfull=()=>{for(const k in FULL)if(isFull(k))full(k,false)};
 for(const k in FULL)$(FULL[k][0]).onclick=()=>full(k,!isFull(k));
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)unfull()});addEventListener('keydown',e=>{if(e.key=='Escape'&&!document.querySelector('dialog[open]'))unfull()});
-$('#zin').onclick=()=>R.map&&R.map.zoomIn({duration:300});$('#zout').onclick=()=>R.map&&R.map.zoomOut({duration:300});$('#zdef').onclick=()=>R.map&&R.map.easeTo({zoom:home?6.6:3.3,duration:500});
+$('#zin').onclick=()=>R.map&&R.map.zoomIn({duration:300});$('#zout').onclick=()=>R.map&&R.map.zoomOut({duration:300});$('#zdef').onclick=()=>R.map&&R.map.easeTo({zoom:home?7.6:3.3,duration:500});
 $('#play').onclick=()=>{R.play=!R.play;$('#play').textContent=R.play?'Pause':'Play'};$('#prev').onclick=()=>stepTo(-1);$('#next').onclick=()=>stepTo(1);
 $('#spd').textContent=S.speed+'x';$('#spd').onclick=()=>{S.speed={.5:1,1:2,2:4,4:.5}[S.speed]||1;save();$('#spd').textContent=S.speed+'x'};
 const sc=$('#scrub');sc.oninput=()=>{if(!D)return;R.drag=true;R.hold=0;R.fade=1;R.p=sc.value/1000;R.t=toT(R.p);R.map.triggerRepaint()};sc.onchange=()=>R.drag=false;
-function setHome(h){home=h;W=null;if(DEMO){cache.clear();bytes=0;nodes.clear();if(R.ready)overlays()}$('#place').textContent=h.name||'Your location';$('#temp').textContent='--';$('#cond').textContent='Loading';$('#alerts').textContent='';showHome();loadWeather();if(R.map)R.map.jumpTo({center:[h.lon,h.lat],zoom:6.6});if(R.ready){loadRadar();satellites()}}
+function setHome(h){home=h;W=null;if(DEMO){cache.clear();bytes=0;nodes.clear();if(R.ready)overlays()}$('#place').textContent=h.name||'Your location';$('#temp').textContent='--';$('#cond').textContent='Loading';$('#alerts').textContent='';showHome();loadWeather();if(R.map)R.map.jumpTo({center:[h.lon,h.lat],zoom:7.6});if(R.ready){loadRadar();satellites()}}
 function noLoc(m){if(DEMO)return;$('#place').textContent='Pick a city';$('#cond').textContent=m;scene();buildSet();if(!$('#dset').open)$('#dset').showModal()}
 function locate(){const c=S.saved[S.loc];if(S.loc!='gps'&&c){setHome({...c});return}if(DEMO){setHome({name:'Nashville, Tennessee',lat:36.16,lon:-86.78});return}const last=store.get('last',null);if(last&&!home)setHome(last);if(!navigator.geolocation){if(!last)noLoc('Location is not available in this browser');return}
  // the browser's own timeout does not run while its permission question is open, so stop waiting ourselves
@@ -762,7 +772,7 @@ function refreshAll(){fetchedAt=Date.now();nextAt=fetchedAt+S.every*6e4;loadRada
 async function refreshRadar(){for(const k in R.L){const l=R.L[k];if(l.pend||!l.set)continue;const g=l.gen;R.checks=(R.checks||0)+1;progress();plan(k).then(f=>{if(g==l.gen&&f[f.length-1].t!=l.set.last)loadLayer(k,true);else if(!l.set.P.rgb)precip(l.set)}).catch(retrySoon).finally(()=>{R.checks--;progress()})}}
 const due=()=>{if(!document.hidden&&Date.now()>=nextAt)refreshAll()};setInterval(due,15e3);document.addEventListener('visibilitychange',due);
 
-const VERSION='1.4, December 25, 2026';$('#ver').textContent=VERSION;
+const VERSION='1.6, December 25, 2026';$('#ver').textContent=VERSION;
 $('#reload').onclick=()=>location.reload();if(DEMO)$('#reload').hidden=true;
 if('serviceWorker'in navigator&&isSecureContext&&!DEMO)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 </script></body></html>
