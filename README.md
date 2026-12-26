@@ -25,12 +25,12 @@ Repo → **Settings** → **Pages** → Source: **Deploy from a branch** → Bra
 
 ## Using the radar
 - **Layers** has a checkbox for each layer and a strength slider beside it. Check as many as you want.
-  - **Radar:** rain and snow, an unfiltered version, the closest station up close, storm winds, storm height, and future radar.
+  - **Radar:** rain and snow, an unfiltered version, the closest station up close, storm winds, storm height, and future radar (30, 60 or 90 minutes ahead).
   - **Satellite:** photos of the land, real-color clouds, infrared clouds and water vapor.
   - **Also on the map:** warnings, storm cells, storm reports, radar stations, range rings and county lines.
 - A small **Loading radar** or **Updating radar** badge shows while new pictures come in. A rough version plays first, then it sharpens. You can keep using the map.
 - Tap anywhere on the map to see what's falling there, plus any warning or storm at that spot.
-- Rain runs green to red, snow is blue, ice is pink.
+- Rain runs green to red, snow is blue, ice is pink. **Key** shows the full color key.
 - On wide screens, drag the bar between the forecast and the radar to resize them. **Full screen** hides everything but the radar. The scene has its own full screen button.
 - **+** and **−** zoom, **Default** goes back to the normal zoom, and **Me** goes back to your location.
 

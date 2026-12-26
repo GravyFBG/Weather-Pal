@@ -47,21 +47,23 @@ h2{font:600 18px/1.2 var(--px);margin:0 0 8px}
 .dy span:last-child{text-align:right}
 canvas.ic{width:28px;height:28px;image-rendering:pixelated}
 dl{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin:0}dl div{border-top:1px solid var(--line);padding:8px 0}dt{color:var(--dim);font-size:13px}dd{margin:0;font-variant-numeric:tabular-nums}
-#map{position:absolute;inset:0;background:#0a0d16}
+#map{position:absolute;inset:0 0 var(--rb,88px);background:#0a0d16}
 .rtop{position:absolute;left:10px;right:10px;top:max(10px,env(safe-area-inset-top));display:flex;gap:8px;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:3}
 .rtop>*{pointer-events:auto}
 #prod{background:var(--over);text-align:left;padding:6px 12px;line-height:1.25;min-width:0}#prod b{font:600 18px var(--px);display:block}#prod small{color:var(--dim)}
 .side{display:flex;flex-direction:column;gap:6px}.side button{background:var(--over);font-family:var(--px)}
-.rbot{position:absolute;left:0;right:0;bottom:0;background:var(--deep);border-top:var(--bw) solid var(--line);padding:8px 12px 10px;z-index:3}
-.clock{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums}
-#when{font:600 22px var(--px)}#kind{color:var(--dim);font-size:13px;text-align:right}#kind.est{color:var(--est)}#kind.proj{color:var(--acc)}
+.rbot{position:absolute;left:0;right:0;bottom:0;background:var(--deep);border-top:var(--bw) solid var(--line);padding:6px 12px max(6px,env(safe-area-inset-bottom));z-index:3;container-type:inline-size}
+.bar{display:grid;grid-template:'c b' 'r r'/minmax(0,1fr) auto;gap:2px 10px;align-items:center}.clock{grid-area:c}.trk{grid-area:r}.ctl{grid-area:b}
+@container(min-width:560px){.bar{grid-template:'c r b'/auto minmax(0,1fr) auto;gap:14px}.clock{width:104px}}
+.clock{display:grid;white-space:nowrap;line-height:1.15;font-variant-numeric:tabular-nums}
+#when{font:600 22px var(--px)}#kind{color:var(--dim);font-size:12px}#kind.est{color:var(--est)}#kind.proj{color:var(--acc)}
 .trk{position:relative;height:36px}
 #ticks{position:absolute;left:9px;right:9px;top:0;height:9px;pointer-events:none}#ticks i{position:absolute;width:2px;height:9px;margin-left:-1px;background:var(--tick)}#ticks u{position:absolute;top:0;height:9px;background:repeating-linear-gradient(90deg,var(--acc) 0 4px,#0000 4px 8px);opacity:.6}
 #scrub{position:absolute;bottom:0;left:0;width:100%;margin:0;height:28px;accent-color:var(--acc)}
-.ctl{display:grid;grid-template-columns:48px 1fr 48px 64px;gap:6px;margin-top:4px}
+.ctl{display:grid;grid-template-columns:repeat(5,44px);gap:4px}.ctl button{padding:0;min-width:0;display:grid;place-items:center}#play svg{display:block}#bkey[aria-expanded=true]{border-color:var(--acc)}#legend[hidden]{display:none}
 #legend{margin-top:8px;display:grid;gap:3px;font-size:12px;color:var(--dim)}.lr{display:grid;grid-template-columns:44px 1fr;gap:6px}.lr>span{line-height:10px;color:var(--ink)}.lr canvas{display:block;width:100%;height:10px}.lr p{display:flex;margin:2px 0 0;line-height:14px}.lr p i{flex:1;font-style:normal;text-align:center}.lr.nw p{display:none}
 .lay .str{padding:0 0 6px 30px;grid-template-columns:auto 1fr 42px;align-items:center}.lay .str input{grid-column:2;grid-row:1}.lay .str output{grid-column:3;text-align:right}#ticks i.f{background:var(--est)}
-#busy{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--rb,190px) + 68px);z-index:4;display:flex;align-items:center;gap:10px;padding:9px 16px 11px 12px;background:var(--over);color:var(--ink);border:var(--bw) solid var(--line);border-radius:var(--r);overflow:hidden;pointer-events:none;white-space:nowrap;font-family:var(--px);font-weight:600;font-size:15px}#busy[hidden]{display:none}
+#busy{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--rb,88px) + 52px);z-index:4;display:flex;align-items:center;gap:10px;padding:9px 16px 11px 12px;background:var(--over);color:var(--ink);border:var(--bw) solid var(--line);border-radius:var(--r);overflow:hidden;pointer-events:none;white-space:nowrap;font-family:var(--px);font-weight:600;font-size:15px}#busy[hidden]{display:none}
 #bar{position:absolute;left:0;bottom:0;height:4px;background:var(--acc);width:0;transition:width .2s}
 .spin{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc);animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}body[data-look=cute] .spin{border-top-color:#7a5be0}body[data-look=cute] #bar{background:#7a5be0}
 #probe{position:absolute;left:10px;right:70px;top:76px;max-width:330px;max-height:42%;overflow:auto;background:var(--over);border:var(--bw) solid var(--line);padding:10px 12px;z-index:4}
@@ -78,7 +80,7 @@ select,input[type=search]{width:100%;min-height:44px;background:var(--panel);bor
 #hits button,#saved button{width:100%;text-align:left;margin-top:4px}
 .note{color:var(--dim);font-size:13px;margin:0}
 .maplibregl-ctrl-attrib{background:var(--deep)!important;color:var(--dim);font-size:10px}.maplibregl-ctrl-attrib-inner{color:var(--dim)}.maplibregl-ctrl-attrib-button{filter:invert(1)}.maplibregl-ctrl-attrib a{color:var(--dim)!important}
-.maplibregl-ctrl-bottom-right{bottom:var(--rb,170px)!important;z-index:2}
+.maplibregl-ctrl-bottom-right{z-index:2}
 
 .str.off{opacity:.4;filter:grayscale(1);cursor:not-allowed}.str.off input{cursor:not-allowed}
 body.full #world,body.full #split,body.full nav{display:none}body.full #app{grid-template-columns:1fr!important;grid-template-rows:1fr!important}body.full #radar{grid-area:1/1!important;visibility:visible!important}
@@ -92,7 +94,7 @@ body[data-look=cute]{--bg:#fffbea;--panel:#fff;--line:#c9c3f0;--ink:#352f63;--di
  --red:#ff7d6b;--org:#ffab4a;--yel:#ffd23f;--grn:#6fd48a;--sky:#5cc3f5;--vio:#b295f7;--pnk:#ff9ad0}
 body[data-look=cute] #px,body[data-look=modern] #px{image-rendering:auto}
 body[data-look=cute] h2{font-weight:600;font-size:19px}body[data-look=cute] .hr{border:2px solid var(--line)}body[data-look=cute] nav{padding:6px 10px max(6px,env(safe-area-inset-bottom));gap:8px}body[data-look=cute] nav button{border-radius:999px;min-height:46px}
-body[data-look=cute] .hud button,body[data-look=cute] .side button,body[data-look=cute] .ctl button{border-radius:999px}body[data-look=cute] .rbot{border-radius:22px 22px 0 0}
+body[data-look=cute] .hud button,body[data-look=cute] .side button,body[data-look=cute] .ctl button{border-radius:999px}
 body[data-look=modern]{color-scheme:light dark;--bg:light-dark(#f3f4f6,#0c0d0f);--panel:light-dark(#fff,#17191c);--line:light-dark(#dfe2e7,#2a2d33);--ink:light-dark(#0e1013,#f5f6f7);--dim:light-dark(#575d68,#a2a8b3);--acc:light-dark(#0e1013,#f5f6f7);--on:light-dark(#fff,#0c0d0f);--est:light-dark(#1f6feb,#74b3ff);--bad:light-dark(#d3322d,#ff7a70);--px:'Geist',system-ui,sans-serif;--font:'Geist',system-ui,sans-serif;--over:light-dark(#ffffffe0,#17191ce0);--deep:light-dark(#f7f8f9e8,#0c0d0fe0);--r:14px;--bw:1px;--tick:light-dark(#a5abb6,#5a606b);--abg:light-dark(#fdecea,#33191a);--aink:light-dark(#6d1b18,#ffd5d1);--hudsh:0 1px 14px #0006}
 body[data-look=modern] #temp{font-weight:300;font-size:88px;letter-spacing:-.05em;margin-left:-4px}body[data-look=modern] h2{font-size:15px;font-weight:600}body[data-look=modern] #place{font-weight:600}body[data-look=modern] #prod b,body[data-look=modern] #probe h3{font-weight:600;font-size:16px}body[data-look=modern] #when{font-weight:600}
 body[data-look=modern] #prod,body[data-look=modern] .side button,body[data-look=modern] .hud button,body[data-look=modern] #probe,body[data-look=modern] .rbot{backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}body[data-look=modern] .hr{background:none;border:0}body[data-look=modern] .hours{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:4px 6px}body[data-look=modern] nav button{font-size:15px;font-weight:600}
@@ -122,6 +124,7 @@ body[data-look=pixel]{--big:'Jersey 15',system-ui,sans-serif}body[data-look=pixe
 .rg .xl{grid-column:2;position:relative;height:18px;margin-top:3px}.rg .xl span{position:absolute;transform:translateX(-50%);white-space:nowrap}.rg .xl span:first-child{transform:none}.rg .xl span:last-child{transform:translateX(-100%)}
 #nowcast .note{margin:4px 0 0}
 .rh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.rh h2{margin:0}.rh span{white-space:nowrap;color:var(--dim);font-size:12px}.rg .pl{position:relative}.rg .pl b{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:500;font-size:14px;color:var(--ink)}
+body[data-look=cute] #bkey{--c:var(--yel)}
 </style></head><body data-tab="world">
 <div id="app">
 <main id="world">
@@ -139,10 +142,12 @@ body[data-look=pixel]{--big:'Jersey 15',system-ui,sans-serif}body[data-look=pixe
  <div id="probe" hidden></div>
  <div id="busy" role="status" hidden><i class="spin" aria-hidden="true"></i><span id="busyt"></span><div id="bar"></div></div>
  <div class="rbot">
-  <div class="clock"><span id="when">--</span><span id="kind"></span></div>
-  <div class="trk"><div id="ticks"></div><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Radar time"></div>
-  <div class="ctl"><button id="prev" aria-label="Previous scan">◀</button><button id="play">Pause</button><button id="next" aria-label="Next scan">▶</button><button id="spd" aria-label="Loop speed">1x</button></div>
-  <div id="legend" aria-label="Color key"></div>
+  <div class="bar">
+   <div class="clock"><span id="when">--</span><span id="kind"></span></div>
+   <div class="trk"><div id="ticks"></div><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Radar time"></div>
+   <div class="ctl"><button id="prev" aria-label="Previous scan">◀</button><button id="play" aria-label="Pause"></button><button id="next" aria-label="Next scan">▶</button><button id="spd" aria-label="Loop speed">1x</button><button id="bkey" aria-expanded="false" aria-controls="legend">Key</button></div>
+  </div>
+  <div id="legend" aria-label="Color key" hidden></div>
  </div>
 </section>
 <nav><button data-t="world">World</button><button data-t="radar">Radar</button></nav>
@@ -182,7 +187,8 @@ const STATES=[[-9031,3500,211,0,0,1,134,-2,125,-1,14,-65,28,-146,9,-22,14,-23,-4
 
 const $=s=>document.querySelector(s),IEM='https://mesonet.agron.iastate.edu',TILE=IEM+'/cache/tile.py/1.0.0/';
 const store={get(k,d){try{const v=localStorage.getItem('wxpal.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('wxpal.'+k,JSON.stringify(v))}catch{}}};
-const S=Object.assign({look:'pixel',every:5,units:'us',loc:'gps',saved:[],on:{mrms:true},str:{},flen:6,len:60,speed:1,smooth:true,ahead:false,pal:'classic',min:8,site:'auto',ov:{warn:true,cells:true,reports:false,sites:false,rings:false,county:false}},store.get('settings',{}));
+const S=Object.assign({look:'pixel',every:5,units:'us',loc:'gps',saved:[],on:{mrms:true},str:{},flen:1.5,len:60,speed:1,smooth:true,ahead:false,pal:'classic',min:8,site:'auto',ov:{warn:true,cells:true,reports:false,sites:false,rings:false,county:false}},store.get('settings',{}));
+if(![.5,1,1.5].includes(S.flen))S.flen=1.5; // older versions saved 3 to 18 hours
 if(S.on.land===undefined)S.on.land=true;
 S.str={land:90,mrms:85,comp:85,n0b:90,n0s:65,eet:55,hrrr:85,geo:80,ir:60,wv:55,...S.str};
 const save=()=>store.set('settings',S);
@@ -228,7 +234,7 @@ async function rec(m){let k=0;REC.forEach((b,i)=>{if(Math.abs(b-m)<Math.abs(REC[
 const rpx=(r,x,y)=>x<0||y<0||x>=RW||y>=RH?0:r[(y|0)*RW+(x|0)];
 const rbil=(r,x,y)=>{x-=.5;y-=.5;const i=Math.floor(x),j=Math.floor(y),p=x-i,q=y-j;return(rpx(r,i,j)*(1-p)+rpx(r,i+1,j)*p)*(1-q)+(rpx(r,i,j+1)*(1-p)+rpx(r,i+1,j+1)*p)*q};
 const demoNow=()=>Math.min(70,Math.floor((Date.now()-6e4-DT0)/3e5)*5);
-function demoPlan(k){const c=demoNow(),fut=PRODS[k].future;let a=REC.filter(m=>fut?m>=c&&m<=c+S.flen*60:m<=c&&m>=c-S.len);if(!fut){const n=Math.ceil(a.length/19);a=a.filter((_,i)=>(a.length-1-i)%n==0)}R.meta.init=DT0;return a.map(m=>({t:DT0+m*6e4,l:'demo.'+k+'.'+m}))}
+function demoPlan(k){const c=demoNow(),fut=PRODS[k].future;let a=REC.filter(m=>fut?m>=c&&m<=c+S.flen*60+10:m<=c&&m>=c-S.len);if(!fut){const n=Math.ceil(a.length/19);a=a.filter((_,i)=>(a.length-1-i)%n==0)}R.meta.init=DT0;return a.map(m=>({t:DT0+m*6e4,l:'demo.'+k+'.'+m}))}
 async function demoTile(url,P){dn=dn||dnoise();const M=url.match(/demo\.\w+\.(-?\d+)\/(\d+)\/(\d+)\/(\d+)/),m=+M[1],z=+M[2],tx=+M[3],ty=+M[4],r=await rec(m);await new Promise(r=>setTimeout(r));
  const h=dc(),[hx,hy]=merc(h.lon,h.lat).map(v=>v*32768),k=2**(7-z),ns=Math.max(1,Math.min(4,Math.round(k))),o=P.rgb?new Uint8ClampedArray(262144):new Uint8Array(65536);
  const site=P.rgb=='vel'&&siteNow(),[sx,sy]=site?merc(site.lon,site.lat).map((v,i)=>v*32768-(i?hy:hx)):[0,0];
@@ -362,7 +368,7 @@ async function plan(p){if(DEMO)return demoPlan(p);const now=Date.now(),mk=(t,l)=
  if(p=='comp'||p=='eet'){const m=await get(IEM+'/data/gis/images/4326/USCOMP/n0q_0.json?_='+(now/6e4|0)),T=Date.parse(m.meta.valid);R.meta.quorum=m.meta.radar_quorum;
   if(p=='eet')return Array.from({length:12},(_,i)=>{const a=55-i*5;return mk(T-a*6e4,'nexrad-eet'+(a?'-m'+String(a).padStart(2,'0')+'m':''))});
   const st=S.len>60?10:5;return grid(T,S.len,st).map(t=>mk(t,'ridge::USCOMP-N0Q-'+stamp(t)))}
- if(p=='hrrr'){const m=await get(IEM+'/data/gis/images/4326/hrrr/refd_1080.json?_='+(now/3e5|0)),T=Date.parse(m.model_init_utc),h=S.flen,st=h>6?60:h>3?30:15,f0=Math.floor((now-T)/9e5)*15;R.meta.init=T;const o=[];for(let f=f0;f<=Math.min(1080,f0+h*60);f+=st)o.push(mk(T+f*6e4,`hrrr::REFD-F${String(f).padStart(4,'0')}-${stamp(T)}`));return o}
+ if(p=='hrrr'){const m=await get(IEM+'/data/gis/images/4326/hrrr/refd_1080.json?_='+(now/3e5|0)),T=Date.parse(m.model_init_utc),h=S.flen,st=15,f0=Math.floor((now-T)/9e5)*15;R.meta.init=T;const o=[];for(let f=f0;f<=Math.min(1080,f0+h*60+15);f+=st)o.push(mk(T+f*6e4,`hrrr::REFD-F${String(f).padStart(4,'0')}-${stamp(T)}`));return o}
  const s=siteNow();if(!s)throw Error('No radar station found');const q=p.toUpperCase(),iso=t=>new Date(t).toISOString().slice(0,16)+'Z';
  const j=await get(`${IEM}/json/radar.py?operation=list&radar=${s.id}&product=${q}&start=${iso(now-(S.len+12)*6e4)}&end=${iso(now+6e4)}`);
  let a=j.scans.map(x=>Date.parse(x.ts.replace(/Z?$/,'Z')));if(!a.length)throw Error(s.id+' has no recent scans');const g=S.len/18*6e4;a=a.filter((t,i)=>i==a.length-1||!i||Math.floor(t/g)!=Math.floor(a[i-1]/g));return a.map(t=>mk(t,`ridge::${s.id}-${q}-${stamp(t)}`))}
@@ -412,8 +418,9 @@ const PROJ=30;
 // The timeline: real scans (plus the projection) first, then the computer forecast.
 // Each part gets its own share of the slider, since the forecast covers many more hours.
 let D=null;
-function retime(){const P=sets(),a=P.filter(([,s])=>!s.P.future).map(x=>x[1]),f=P.filter(([,s])=>s.P.future).map(x=>x[1])[0];D=null;if(a.length){const b0=Math.max(...a.map(s=>s.frames[s.frames.length-1].t));D={a:Math.min(...a.map(s=>s.frames[0].t)),n:b0,b:b0+(S.ahead&&a.some(s=>s.flows.length)?PROJ*6e4:0)};D.c=f?Math.max(D.b,f.frames[f.frames.length-1].t):D.b;D.cut=D.c>D.b?.5:1}
- else if(f){D={a:f.frames[0].t,n:f.frames[0].t,b:f.frames[0].t,c:f.frames[f.frames.length-1].t,cut:0}}
+function retime(){const P=sets(),a=P.filter(([,s])=>!s.P.future).map(x=>x[1]),f=P.filter(([,s])=>s.P.future).map(x=>x[1])[0];D=null;if(a.length){const b0=Math.max(...a.map(s=>s.frames[s.frames.length-1].t));D={a:Math.min(...a.map(s=>s.frames[0].t)),n:b0,b:b0+(S.ahead&&a.some(s=>s.flows.length)?PROJ*6e4:0)};// the forecast ends exactly as far ahead as asked, and the slider runs at one steady rate
+ D.c=f?Math.max(D.b,Math.min(f.frames[f.frames.length-1].t,Date.now()+S.flen*36e5)):D.b;D.cut=D.c>D.b?(D.b-D.a)/(D.c-D.a):1}
+ else if(f){D={a:f.frames[0].t,n:f.frames[0].t,b:f.frames[0].t,c:Math.min(f.frames[f.frames.length-1].t,Date.now()+S.flen*36e5),cut:0}}
  if(D){R.t=clamp(R.t||D.n,D.a,D.c);R.p=toP(R.t)}marks()}
 const toT=p=>!D?0:p<=D.cut&&D.cut?D.a+(D.b-D.a)*p/D.cut:D.b+(D.c-D.b)*(p-D.cut)/(1-D.cut||1);
 const toP=t=>!D?0:t<=D.b&&D.cut?(t-D.a)/(D.b-D.a||1)*D.cut:D.cut+(t-D.b)/(D.c-D.b||1)*(1-D.cut);
@@ -509,14 +516,14 @@ let lastTick=0;
 const put=(q,h)=>{const e=$(q);if(e._h!==h){e._h=h;e.innerHTML=h}};
 function tick(n){requestAnimationFrame(tick);const dt=Math.min(100,n-lastTick);lastTick=n;if(!D||!R.map){clock();return}
  if(R.play&&D.c>D.a&&!R.drag&&getComputedStyle($('#radar')).visibility!='hidden'&&!document.body.classList.contains('sfull')){
-  if(R.hold>0){R.hold-=dt;R.fade=R.hold<220?R.hold/220:1;if(R.hold<=0)R.p=0}else{R.fade=Math.min(1,(R.fade??1)+dt/220);R.p+=dt*S.speed/(D.cut==.5?17e3:9e3);if(R.p>=1){R.p=1;R.hold=1300}}
+  if(R.hold>0){R.hold-=dt;R.fade=R.hold<220?R.hold/220:1;if(R.hold<=0)R.p=0}else{R.fade=Math.min(1,(R.fade??1)+dt/220);R.p+=dt*S.speed/(D.cut?Math.min(2e4,9e3/D.cut):9e3);if(R.p>=1){R.p=1;R.hold=1300}}
   R.t=toT(R.p);R.map.triggerRepaint()}
  else if(R.fade!=1){R.fade=1;R.map.triggerRepaint()}
  clock()}
-function marks(){const t=$('#ticks');t.textContent='';if(!D)return;const add=(x,c)=>{const i=el('i',null,c);i.style.left=x*100+'%';t.append(i)},P=prim()||(sets().find(([,s])=>!s.P.future)||[])[1],f=on('hrrr')&&R.L.hrrr&&R.L.hrrr.set;if(P)for(const q of P.frames)add(toP(q.t));if(f)for(const q of f.frames)if(q.t>D.b||!D.cut)add(toP(q.t),'f');if(D.b>D.n){const u=el('u'),l=toP(D.n);u.style.left=l*100+'%';u.style.width=(toP(D.b)-l)*100+'%';t.append(u)}}
+function marks(){const t=$('#ticks');t.textContent='';if(!D)return;const add=(x,c)=>{const i=el('i',null,c);i.style.left=x*100+'%';t.append(i)},P=prim()||(sets().find(([,s])=>!s.P.future)||[])[1],f=on('hrrr')&&R.L.hrrr&&R.L.hrrr.set;if(P)for(const q of P.frames)add(toP(q.t));if(f)for(const q of f.frames)if((q.t>D.b||!D.cut)&&q.t<=D.c)add(toP(q.t),'f');if(D.b>D.n){const u=el('u'),l=toP(D.n);u.style.left=l*100+'%';u.style.width=(toP(D.b)-l)*100+'%';t.append(u)}}
 // steady wording: it only changes when playback crosses from past to estimate to forecast
 function clock(){if(!D){put('#when','--');put('#kind',!ORDER.some(on)?'No radar layer on':ORDER.some(k=>R.L[k]&&R.L[k].err)?'Radar did not load':'Waiting for radar');return}const q=R.play&&!R.drag?3e5:6e4;put('#when',hm(Math.round(R.t/q)*q));if(!R.drag)$('#scrub').value=R.p*1000;
- const k=R.t>D.b||!D.cut?'Computer forecast':R.t>D.n+6e4?'Next 30 minutes, estimated':DEMO?'Recorded radar':'Radar';put('#kind',k);$('#kind').className=k[0]=='N'?'proj':k[0]=='C'?'est':''}
+ const k=R.t>D.b||!D.cut?'Forecast':R.t>D.n+6e4?'Estimate':DEMO?'Recorded radar':'Radar';put('#kind',k);$('#kind').className=k[0]=='E'?'proj':k[0]=='F'?'est':''}
 function head(){if(!R.map){put('#prod',window.maplibregl?'<b>No radar on this browser</b><small>It needs 3D graphics (WebGL 2) turned on</small>':'<b>Radar did not load</b><small>Reload the page to try again</small>');return}const n=ORDER.filter(on).reverse(),m=n.includes('mrms')?'mrms':n[0],L=n.map(k=>R.L[k]).filter(Boolean),e=L.find(l=>l.err),s=prim()||(sets()[0]||[])[1],st=n.some(k=>PRODS[k].site)&&siteNow(),x=n.length-1+SATS.filter(on).length;
  put('#prod',`<b>${esc(m?PRODS[m].name:SATS.some(on)?'Satellite':'No layers on')}${m&&x?` +${x}`:''}</b><small>${DEMO?'Recorded storm. ':''}${e?esc(e.err)+'. Tap to change.':!m?'Tap to add radar':!s?'Loading':s.P.future?'Forecast made at '+hm(R.meta.init):'Updated '+Math.max(0,Math.round((Date.now()-s.frames[s.frames.length-1].t)/6e4))+' min ago'}${st?'. Station: '+esc(st.name):''}</small>`)}
 setInterval(head,2e4);
@@ -526,7 +533,7 @@ function legend(){const L=$('#legend');L.textContent='';const row=(name,words,px
   row('Rain',WORDS,bar('rain',0));if(N.some(n=>n[0]<1.2))row('Snow',WORDS,bar('snow',1));if(N.some(n=>n[1]>.35))row('Ice',WORDS,bar('ice',2));[...L.children].slice(0,-1).forEach(r=>r.classList.add('nw'))}
  const grad=st=>i=>{let k=0;while(k<3&&st[k+1][0]<=i)k++;const f=(i-st[k][0])/(st[k+1][0]-st[k][0]);return[...st[k][1].map((c,j)=>c+(st[k+1][1][j]-c)*f),255]};
  if(on('n0s'))row('Wind',['Toward station','Away'],grad(VEL));if(on('eet'))row('Height',['Low','Medium','Tall','Very tall'],grad(TOP))}
-function stepTo(d){R.play=false;$('#play').textContent='Play';if(!D)return;const T=new Set,P=prim()||(sets().find(([,s])=>!s.P.future)||[])[1],f=on('hrrr')&&R.L.hrrr&&R.L.hrrr.set;if(P)P.frames.forEach(q=>T.add(q.t));if(D.b>D.n)for(let i=10;i<=PROJ;i+=10)T.add(D.n+i*6e4);if(f)f.frames.forEach(q=>(q.t>D.b||!D.cut)&&T.add(q.t));const A=[...T].sort((a,b)=>a-b);R.hold=0;R.t=d>0?A.find(t=>t>R.t+1e3)??A[0]:A.reverse().find(t=>t<R.t-1e3)??A[0];R.p=toP(R.t);R.map.triggerRepaint()}
+function stepTo(d){R.play=false;playIcon();if(!D)return;const T=new Set,P=prim()||(sets().find(([,s])=>!s.P.future)||[])[1],f=on('hrrr')&&R.L.hrrr&&R.L.hrrr.set;if(P)P.frames.forEach(q=>T.add(q.t));if(D.b>D.n)for(let i=10;i<=PROJ;i+=10)T.add(D.n+i*6e4);if(f)f.frames.forEach(q=>(q.t>D.b||!D.cut)&&q.t<=D.c&&T.add(q.t));const A=[...T].sort((a,b)=>a-b);R.hold=0;R.t=d>0?A.find(t=>t>R.t+1e3)??A[0]:A.reverse().find(t=>t<R.t-1e3)??A[0];R.p=toP(R.t);R.map.triggerRepaint()}
 
 const EMPTY={type:'FeatureCollection',features:[]};
 const WC={TO:'#ff2a2a',SV:'#ffb020',FF:'#2fe06a',MA:'#ff9d5c',FA:'#38b26f',FL:'#38b26f',SQ:'#c77dff',DS:'#d9b27c'};
@@ -544,7 +551,9 @@ function initMap(){
   county:ras([IEM+'/c/tile.py/1.0.0/uscounties/{z}/{x}/{y}.png'],'',12)};
  const v=S.loc!='gps'&&S.saved[S.loc]?[S.saved[S.loc].lon,S.saved[S.loc].lat]:null;
  const m=R.map=new maplibregl.Map({container:'map',center:v||[-96,38.5],zoom:v?6.3:3.3,minZoom:2.6,maxZoom:17,maxPitch:0,dragRotate:false,attributionControl:false,renderWorldCopies:false,style:{version:8,...(DEMO?{}:{glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf'}),sources:{...tiles,states:{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'MultiLineString',coordinates:lines}}}},
-  layers:[{id:'bg',type:'background',paint:{'background-color':'#0a0d16'}},{id:'water',type:'fill',source:'osm','source-layer':'water',paint:{'fill-color':'#141d33'}},{id:'roads',type:'line',source:'osm','source-layer':'transportation',minzoom:6,filter:['in',['get','class'],['literal',['motorway','trunk','primary','secondary','tertiary','minor']]],paint:{'line-color':'#38435f','line-width':['interpolate',['linear'],['zoom'],6,.4,12,1.4,16,6]}},{id:'county',type:'raster',source:'county',layout:{visibility:'none'},paint:{'raster-opacity':.5}},{id:'states',type:'line',source:'states',maxzoom:10,paint:{'line-color':'#5b6890','line-width':['interpolate',['linear'],['zoom'],3,.8,8,1.6]}},...LABELS].filter(l=>!DEMO||l.source!='osm'&&l.id!='county')}});
+  layers:[{id:'bg',type:'background',paint:{'background-color':'#0a0d16'}},{id:'water',type:'fill',source:'osm','source-layer':'water',paint:{'fill-color':'#141d33'}},{id:'roads',type:'line',source:'osm','source-layer':'transportation',minzoom:6,filter:['in',['get','class'],['literal',['motorway','trunk','primary','secondary','tertiary','minor']]],paint:{'line-color':'#38435f','line-width':['interpolate',['linear'],['zoom'],6,.4,12,1.4,16,6]}},{id:'county',type:'raster',source:'county',layout:{visibility:'none'},paint:{'raster-opacity':.5}},{id:'states',type:'line',source:'states',maxzoom:DEMO?10:5,paint:{'line-color':'#5b6890','line-width':['interpolate',['linear'],['zoom'],3,.8,8,1.6]}},
+   // the built-in outline is simplified, so real borders take over once zoomed in
+   ...(DEMO?[]:[{id:'bound',type:'line',source:'osm','source-layer':'boundary',minzoom:5,filter:['all',['<=',['get','admin_level'],4],['!=',['get','maritime'],1]],layout:{'line-join':'round'},paint:{'line-color':'#8d9cd0','line-width':['interpolate',['linear'],['zoom'],5,1,10,2.2]}}]),...LABELS].filter(l=>!DEMO||l.source!='osm'&&l.id!='county')}});
  m.touchZoomRotate.disableRotation();m.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'Radar: <a href="https://mesonet.agron.iastate.edu/">IEM</a> / NOAA NWS'}));
  m.on('error',e=>console.warn('map',e.error&&e.error.message));
  m.on('style.load',()=>{if(!DEMO)shield(m);m.addLayer(radarLayer,DEMO?undefined:LABELS[0].id);for(const s of['rings','warn','tracks','cells','reports','sites','me'])m.addSource(s,{type:'geojson',data:EMPTY});
@@ -739,7 +748,7 @@ function layerRows(box,keys,info,changed){box.textContent='';for(const k of keys
 const minWord=v=>v<=0?'Nothing':v<10?'Faint specks':v<20?'Very light rain':v<30?'Most light rain':'All light rain';
 function buildLayers(){const act=document.activeElement,keepAt=$('#dlay').scrollTop;layerRows($('#prods'),['mrms','comp','n0b','n0s','eet','hrrr'],k=>[PRODS[k].name,PRODS[k].desc],()=>{sitesDraw();loadRadar()});layerRows($('#sats'),SATS,k=>SATDEF[k],satellites);
  $('#sitebox').hidden=!on('n0b')&&!on('n0s');const s=$('#site');s.innerHTML='<option value="auto">Nearest to me</option>'+R.sites.filter(x=>x.type!='COMPOSITE').map(x=>[x,home?dist(home,x):0]).sort((a,b)=>a[1]-b[1]).map(([x,d])=>`<option value="${esc(x.id)}">${esc(x.name)} (${esc(x.id)})${home?', '+mi(d):''}</option>`).join('');s.value=S.site;s.onchange=()=>{S.site=s.value;save();sitesDraw();loadRadar(true);head()};
- seg($('#lens'),[[30,'30 min'],[60,'1 hr'],[120,'2 hr'],[180,'3 hr']],()=>S.len,v=>{S.len=v;loadRadar()});$('#futbox').hidden=!on('hrrr');seg($('#flens'),[[3,'3 hr'],[6,'6 hr'],[12,'12 hr'],[18,'18 hr']],()=>S.flen,v=>{S.flen=v;loadRadar()});
+ seg($('#lens'),[[30,'30 min'],[60,'1 hr'],[120,'2 hr'],[180,'3 hr']],()=>S.len,v=>{S.len=v;loadRadar()});$('#futbox').hidden=!on('hrrr');seg($('#flens'),[[.5,'30 min'],[1,'60 min'],[1.5,'90 min']],()=>S.flen,v=>{S.flen=v;loadRadar()});
  const M=$('#motion');M.textContent='';M.append(opt('checkbox','','Smooth motion','Fills in the movement between radar pictures.',S.smooth,v=>{S.smooth=v;save();R.map.triggerRepaint()}),opt('checkbox','','Keep going 30 minutes ahead','Slides the last picture along its path, so the storm keeps its shape. Off by default.',S.ahead,v=>{S.ahead=v;save();retime()}));
  const O=$('#ovs');O.textContent='';for(const k in OVS)if(!DEMO||k!='county')O.append(opt('checkbox','',...OVS[k],S.ov[k],v=>{S.ov[k]=v;save();overlays()}));
  seg($('#pals'),Object.entries(PALS).map(([k,v])=>[k,v[0]]),()=>S.pal,v=>{S.pal=v;R.palDirty=true;legend();R.map.triggerRepaint()});
@@ -755,12 +764,13 @@ document.querySelectorAll('dialog').forEach(d=>{d.querySelector('.cl').onclick=(
 const fly=(z=7.6)=>home&&R.map&&R.map.easeTo({center:[home.lon,home.lat],zoom:z,duration:700});$('#bhome').onclick=()=>home?fly():(buildSet(),$('#dset').showModal());
 // full screen for the radar ('full') or the scene ('sfull'); also hides the browser's own bars where that is allowed
 const FULL={full:['#bfull','Full screen'],sfull:['#bscene','Full screen']};
-function full(k,v){document.body.classList.toggle(k,v);const b=$(FULL[k][0]);b.textContent=v?'Exit full screen':FULL[k][1];b.setAttribute('aria-pressed',v);if(v)tab(k=='full'?'radar':'world');try{if(v&&!document.fullscreenElement)document.documentElement.requestFullscreen?.()?.catch(()=>{});else if(!v&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch{}}
+function full(k,v){document.body.classList.toggle(k,v);const b=$(FULL[k][0]);b.textContent=v?'Exit':FULL[k][1];b.setAttribute('aria-pressed',v);if(v)tab(k=='full'?'radar':'world');try{if(v&&!document.fullscreenElement)document.documentElement.requestFullscreen?.()?.catch(()=>{});else if(!v&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch{}}
 const isFull=k=>document.body.classList.contains(k),unfull=()=>{for(const k in FULL)if(isFull(k))full(k,false)};
 for(const k in FULL)$(FULL[k][0]).onclick=()=>full(k,!isFull(k));
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)unfull()});addEventListener('keydown',e=>{if(e.key=='Escape'&&!document.querySelector('dialog[open]'))unfull()});
 $('#zin').onclick=()=>R.map&&R.map.zoomIn({duration:300});$('#zout').onclick=()=>R.map&&R.map.zoomOut({duration:300});$('#zdef').onclick=()=>R.map&&R.map.easeTo({zoom:home?7.6:3.3,duration:500});
-$('#play').onclick=()=>{R.play=!R.play;$('#play').textContent=R.play?'Pause':'Play'};$('#prev').onclick=()=>stepTo(-1);$('#next').onclick=()=>stepTo(1);
+const playIcon=()=>{const b=$('#play');b.setAttribute('aria-label',R.play?'Pause':'Play');b.innerHTML=`<svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="${R.play?'M3 2h4v14H3zM11 2h4v14h-4z':'M4 1.5v15l12-7.5z'}"/></svg>`};playIcon();$('#play').onclick=()=>{R.play=!R.play;playIcon()};
+const key=v=>{S.key=v;$('#legend').hidden=!v;$('#bkey').setAttribute('aria-expanded',v)};key(!!S.key);$('#bkey').onclick=()=>{key(!S.key);save()};$('#prev').onclick=()=>stepTo(-1);$('#next').onclick=()=>stepTo(1);
 $('#spd').textContent=S.speed+'x';$('#spd').onclick=()=>{S.speed={.5:1,1:2,2:4,4:.5}[S.speed]||1;save();$('#spd').textContent=S.speed+'x'};
 const sc=$('#scrub');sc.oninput=()=>{if(!D)return;R.drag=true;R.hold=0;R.fade=1;R.p=sc.value/1000;R.t=toT(R.p);R.map.triggerRepaint()};sc.onchange=()=>R.drag=false;
 function setHome(h){home=h;W=null;if(DEMO){cache.clear();bytes=0;nodes.clear();if(R.ready)overlays()}$('#place').textContent=h.name||'Your location';$('#temp').textContent='--';$('#cond').textContent='Loading';$('#alerts').textContent='';showHome();loadWeather();if(R.map)R.map.jumpTo({center:[h.lon,h.lat],zoom:7.6});if(R.ready){loadRadar();satellites()}}
@@ -774,7 +784,7 @@ demoBadge();setLook(S.look);tab(store.get('tab','world'));scene();requestAnimati
 {const b=$('#split'),app=$('#app'),max=()=>Math.max(240,innerWidth-330),set=(w,keep)=>{w=Math.round(clamp(w,240,max()));app.style.setProperty('--lw',w+'px');b.setAttribute('aria-valuenow',Math.round(w/innerWidth*100));if(keep)store.set('split',w/innerWidth)},reset=()=>{app.style.removeProperty('--lw');store.set('split',null)},now=()=>$('#world').getBoundingClientRect().width,saved=()=>{const f=store.get('split',null);if(f)set(f*innerWidth)};
  saved();addEventListener('resize',saved);let off=null;b.onpointerdown=e=>{off=e.clientX-now();b.setPointerCapture(e.pointerId);b.classList.add('on');e.preventDefault()};b.onpointermove=e=>{if(off!=null)set(e.clientX-off)};b.onpointerup=b.onpointercancel=()=>{if(off==null)return;off=null;b.classList.remove('on');set(now(),true)};b.ondblclick=reset;b.onkeydown=e=>{const d={ArrowLeft:-24,ArrowRight:24}[e.key];if(d){set(now()+d,true);e.preventDefault()}else if(e.key=='Home')reset()}}
 const canMap=(()=>{try{const g=window.maplibregl&&document.createElement('canvas').getContext('webgl2');if(g)g.getExtension('WEBGL_lose_context')?.loseContext();return!!g}catch{return false}})();
-if(canMap){initMap();requestAnimationFrame(tick);new ResizeObserver(()=>{$('#radar').style.setProperty('--rb',$('.rbot').offsetHeight+6+'px')}).observe($('.rbot'));
+if(canMap){initMap();requestAnimationFrame(tick);new ResizeObserver(()=>{$('#radar').style.setProperty('--rb',$('.rbot').offsetHeight+'px')}).observe($('.rbot'));
  get(IEM+'/json/radar.py?operation=available&start='+new Date(Date.now()-36e5).toISOString().slice(0,16)+'Z').then(j=>{R.sites=j.radars;buildLayers();sitesDraw();loadRadar()}).catch(e=>console.warn('sites',e))}
 
 head();buildLayers();legend();locate();
@@ -783,7 +793,7 @@ function refreshAll(){fetchedAt=Date.now();nextAt=fetchedAt+S.every*6e4;loadRada
 async function refreshRadar(){for(const k in R.L){const l=R.L[k];if(l.pend||!l.set)continue;if(l.set.low){loadLayer(k,true);continue}const g=l.gen;R.checks=(R.checks||0)+1;progress();plan(k).then(f=>{if(g==l.gen&&f[f.length-1].t!=l.set.last)loadLayer(k,true);else if(!l.set.P.rgb)precip(l.set)}).catch(retrySoon).finally(()=>{R.checks--;progress()})}}
 const due=()=>{if(!document.hidden&&Date.now()>=nextAt)refreshAll()};setInterval(due,15e3);document.addEventListener('visibilitychange',due);
 
-const VERSION='1.7, December 26, 2026';$('#ver').textContent=VERSION;
+const VERSION='1.8, December 26, 2026';$('#ver').textContent=VERSION;
 $('#reload').onclick=()=>location.reload();if(DEMO)$('#reload').hidden=true;
 if('serviceWorker'in navigator&&isSecureContext&&!DEMO)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 </script></body></html>
