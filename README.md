@@ -29,6 +29,7 @@ Repo → **Settings** → **Pages** → Source: **Deploy from a branch** → Bra
   - **Satellite:** photos of the land, real-color clouds, infrared clouds and water vapor.
   - **Also on the map:** warnings, storm cells, storm reports, radar stations, range rings and county lines.
 - A small **Loading radar** or **Updating radar** badge shows while new pictures come in. A rough version plays first, then it sharpens. You can keep using the map.
+- **Storm winds** only shows where rain or snow is falling, so a quiet day shows nothing. The big yellow dot is the radar station it comes from.
 - Tap anywhere on the map to see what's falling there, plus any warning or storm at that spot.
 - Rain runs green to red, snow is blue, ice is pink. **Key** shows the full color key.
 - On wide screens, drag the bar between the forecast and the radar to resize them. **Full screen** hides everything but the radar. The scene has its own full screen button.
