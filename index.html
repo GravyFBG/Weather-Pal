@@ -121,6 +121,7 @@ body[data-look=pixel]{--big:'Jersey 15',system-ui,sans-serif}body[data-look=pixe
 .rg .gl{stroke:var(--tick);stroke-width:1;stroke-dasharray:2 4;vector-effect:non-scaling-stroke}.rg .ax{stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke}.rg .ar{fill:var(--w);opacity:.55}.rg .ln{fill:none;stroke:var(--w);stroke-width:2.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .rg .xl{grid-column:2;position:relative;height:18px;margin-top:3px}.rg .xl span{position:absolute;transform:translateX(-50%);white-space:nowrap}.rg .xl span:first-child{transform:none}.rg .xl span:last-child{transform:translateX(-100%)}
 #nowcast .note{margin:4px 0 0}
+.rh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.rh h2{margin:0}.rh span{white-space:nowrap;color:var(--dim);font-size:12px}.rg .pl{position:relative}.rg .pl b{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:500;font-size:14px;color:var(--ink)}
 </style></head><body data-tab="world">
 <div id="app">
 <main id="world">
@@ -368,8 +369,8 @@ async function plan(p){if(DEMO)return demoPlan(p);const now=Date.now(),mk=(t,l)=
 function siteNow(){const L=R.sites.filter(s=>s.type=='NEXRAD');if(S.site!='auto'){const s=R.sites.find(s=>s.id==S.site);if(s)return s}const c=home||(R.map?{lat:R.map.getCenter().lat,lon:R.map.getCenter().lng}:null);return c&&L.length?L.reduce((a,b)=>dist(c,a)<dist(c,b)?a:b):null}
 function region(P){const b=R.map.getBounds(),[x0,y0]=merc(b.getWest(),Math.min(80,b.getNorth())),[x1,y1]=merc(b.getEast(),Math.max(-80,b.getSouth()));
  let z=clamp(Math.round(R.map.getZoom()+1.1),3,P.max),r;for(;;z--){const n=2**z;r={z,x0:Math.max(0,Math.floor(x0*n)),y0:Math.max(0,Math.floor(y0*n)),x1:Math.min(n-1,Math.floor(x1*n)),y1:Math.min(n-1,Math.floor(y1*n))};r.nx=r.x1-r.x0+1;r.ny=r.y1-r.y0+1;if(r.nx*r.ny<=16||z<=3)break}
- // zoomed far in, one tile covers the screen: load its neighbors too, so motion tracking has something to follow
- if(r.nx<3){r.x0--;r.nx+=2}if(r.ny<3){r.y0--;r.ny+=2}r.x0=Math.max(0,r.x0);r.y0=Math.max(0,r.y0);
+ // zoomed far in, one tile covers the screen: load neighbors on the closest sides up to 3 across, so motion tracking has something to follow
+ for(const[p,c,v0,v1]of[['x0','nx',x0,x1],['y0','ny',y0,y1]]){const n=2**r.z;while(r[c]<3){if(v0*n-r[p]<r[p]+r[c]-v1*n)r[p]--;r[c]++}r[p]=Math.max(0,r[p])}
  const n=2**r.z;r.box=[r.x0/n,r.y0/n,r.nx/n,r.ny/n];r.view=[x0,y0,x1,y1];return r}
 const covers=(r,v)=>v[0]>=r.box[0]&&v[1]>=r.box[1]&&v[2]<=r.box[0]+r.box[2]&&v[3]<=r.box[1]+r.box[3];
 function loadRadar(force){if(!R.map||!R.ready)return;for(const k in PRODS){if(on(k))loadLayer(k,force);else if(R.L[k])drop(k)}if(!ORDER.some(on))retime();head()}
@@ -380,18 +381,28 @@ let busyOn=false,busyT=0,busyAt=0;
 function busy(v){if(v==busyOn)return;busyOn=v;clearTimeout(busyT);const b=$('#busy');if(typeof ago=='function')ago();
  if(v)busyT=setTimeout(()=>{busyAt=Date.now();$('#busyt').textContent=sets().length?'Updating radar':'Loading radar';b.hidden=false},350);
  else busyT=setTimeout(()=>{b.hidden=true},b.hidden?0:Math.max(0,700-(Date.now()-busyAt)))}
+// a rough version of the same view: just the tiles on screen, at half or a quarter of the detail
+function rough(r){const[x0,y0,x1,y1]=r.view;for(let z=r.z-1;z>=Math.max(3,r.z-2);z--){const n=2**z,f=v=>clamp(Math.floor(v*n),0,n-1),o={z,x0:f(x0),y0:f(y0)};o.nx=f(x1)-o.x0+1;o.ny=f(y1)-o.y0+1;if(o.nx*o.ny>4)continue;o.box=[o.x0/n,o.y0/n,o.nx/n,o.ny/n];o.view=r.view;return o.nx*o.ny*2<=r.nx*r.ny?o:null}return null}
 async function loadLayer(k,force){const l=R.L[k]||(R.L[k]={gen:0,done:0,tot:0,err:''}),P=PRODS[k],r=region(P),base=(P.future?S.flen:S.len)+'|'+(P.site?(siteNow()||{}).id:'')+(DEMO&&home?home.lat:''),cur=l.pend||l.set,same=cur&&cur.base==base&&cur.r.z==r.z&&covers(cur.r,r.view);
  if(!force&&same)return;const g=++l.gen,stale=()=>l.gen!=g;l.ask=1;progress();if(!l.set)nowcast();
  try{const fr=await plan(k);if(stale())return;const last=fr[fr.length-1];if(same&&cur.last==last.t&&cur==l.set){l.err='';return}
-  const rr=same?cur.r:r,W=rr.nx*256,H=rr.ny*256,s={base,r:rr,P,W,H,last:last.t,frames:[],flows:[]};l.pend=s;l.done=0;l.tot=fr.length*rr.nx*rr.ny;
-  const out=[];
-  await Promise.all(fr.map((_,i)=>i).reverse().map(async i=>{const f=fr[i],a=new Uint8Array(W*H*(P.rgb?4:1)),jobs=[];let bad=0;
-   for(let y=0;y<rr.ny;y++)for(let x=0;x<rr.nx;x++)jobs.push(slot(()=>tile(`${TILE}${f.l}/${rr.z}/${rr.x0+x}/${rr.y0+y}.png${k=='eet'?'?t='+f.t:''}`,P,k=='eet'?['eet',f.t,rr.z,rr.x0+x,rr.y0+y].join():undefined),stale).then(d=>{const c=P.rgb?4:1;for(let j=0;j<256;j++)a.set(d.subarray(j*256*c,(j+1)*256*c),((y*256+j)*W+x*256)*c)},()=>bad++).finally(()=>{if(!stale()){l.done++;progress()}}));
-   await Promise.all(jobs);if(stale()||bad>jobs.length/2)return;out[i]={t:f.t,px:a,sc:P.rgb?scalar(a,P.rgb):a};
-   if((!l.set||l.set.base!=base)&&i==fr.length-1)swap(l,{...s,frames:[out[i]],flows:[]})}));
-  if(stale())return;s.frames=out.filter(Boolean);if(!s.frames.length)throw Error('Radar server is not answering');
-  let prior=null;for(let i=0;i<s.frames.length-1;i++){const a=s.frames[i],b=s.frames[i+1],f=await calcFlow(a.sc,b.sc,W,H,prior);if(stale())return;f.dt=(b.t-a.t)/6e4;prior=f.g;s.flows.push(f)}
-  steady(s.flows);const fresh=!l.set||l.set.frames.length<2;l.pend=null;l.err='';swap(l,s);if(fresh&&!R.began){R.began=true;R.p=0;R.t=toT(0)}nowcast();if(!P.rgb)precip(s)
+  const mk=rr=>({base,r:rr,P,W:rr.nx*256,H:rr.ny*256,last:last.t,frames:[],flows:[]}),s=mk(same?cur.r:r);
+  // nothing useful on screen yet: get a rough loop playing first, then sharpen it
+  const have=l.set&&l.set.base==base,lr=have&&covers(l.set.r,r.view)?null:rough(s.r),lo=lr&&mk(lr);if(lo)lo.low=true;
+  l.pend=s;l.done=0;l.tot=fr.length*(s.r.nx*s.r.ny+(lo?lr.nx*lr.ny:0));if(!P.rgb){if(lo)precip(lo);precip(s)}
+  const first=lo||s,fetchAll=async s=>{const rr=s.r,W=s.W,out=[];
+   await Promise.all(fr.map((_,i)=>i).reverse().map(async i=>{const f=fr[i],a=new Uint8Array(W*s.H*(P.rgb?4:1)),jobs=[];let bad=0;
+    for(let y=0;y<rr.ny;y++)for(let x=0;x<rr.nx;x++)jobs.push(slot(()=>tile(`${TILE}${f.l}/${rr.z}/${rr.x0+x}/${rr.y0+y}.png${k=='eet'?'?t='+f.t:''}`,P,k=='eet'?['eet',f.t,rr.z,rr.x0+x,rr.y0+y].join():undefined),stale).then(d=>{const c=P.rgb?4:1;for(let j=0;j<256;j++)a.set(d.subarray(j*256*c,(j+1)*256*c),((y*256+j)*W+x*256)*c)},()=>bad++).finally(()=>{if(!stale()){l.done++;progress()}}));
+    await Promise.all(jobs);if(stale()||bad>jobs.length/2)return;out[i]={t:f.t,px:a,sc:P.rgb?scalar(a,P.rgb):a};
+    if(s==first&&!have&&i==fr.length-1){s.one={...s,frames:[out[i]],flows:[]};swap(l,s.one)}}));
+   s.frames=out.filter(Boolean)};
+  const track=async s=>{let prior=null;for(let i=0;i<s.frames.length-1;i++){const a=s.frames[i],b=s.frames[i+1],f=await calcFlow(a.sc,b.sc,s.W,s.H,prior);if(stale())return;f.dt=(b.t-a.t)/6e4;prior=f.g;s.flows.push(f)}steady(s.flows)};
+  const show=s=>{const fresh=!l.set||l.set.frames.length<2;l.err='';swap(l,s);if(fresh&&!R.began){R.began=true;R.p=0;R.t=toT(0)}nowcast()};
+  // both are queued now, rough one first, so its pictures arrive first
+  const roughly=lo&&fetchAll(lo),full=fetchAll(s);
+  if(lo){await roughly;if(stale())return;if(lo.frames.length>1){await track(lo);if(stale())return;show(lo);if(!$('#busy').hidden)put('#busyt','Sharpening radar')}}
+  await full;if(stale())return;if(!s.frames.length)throw Error('Radar server is not answering');
+  await track(s);if(stale())return;l.pend=null;show(s);if(!P.rgb&&!s.ty)precip(s)
  }catch(e){if(!stale()){l.pend=null;l.err=/^(No radar|Radar server|\w{3} has)/.test(e.message)?e.message:'Radar server is not answering';console.warn('radar',k,e);retrySoon()}}finally{if(!stale()){l.ask=0;progress();if(l.err)nowcast()}head()}}
 function scalar(a,m){const o=new Uint8Array(a.length/4);for(let i=0,j=0;i<o.length;i++,j+=4)if(a[j+3]>100)o[i]=m=='vel'?clamp(170+(a[j]-a[j+1])/3,90,255):clamp(110+(a[j]+a[j+1]-a[j+2])/3,90,255);return o}
 // storms do not change direction every scan, so blend each motion field with its neighbours in time
@@ -417,10 +428,10 @@ function valueAt(s,lat,lon,t){const[x,y]=merc(lon,lat),u=(x-s.r.box[0])/s.r.box[
 // Radar cannot tell them apart well, so this uses forecast wet-bulb temperature on a grid of points.
 const nodes=new Map;
 async function precip(s){const r=s.r,nx=r.nx*2+1,ny=r.ny*2+1,n=2**r.z,hr=Math.floor(Date.now()/36e5),K=[],miss=[];
- for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=[hr,r.z,r.x0*2+i,r.y0*2+j].join();K.push(k);if(!nodes.has(k)){const[lon,lat]=unmerc((r.x0+i/2)/n,(r.y0+j/2)/n);miss.push([k,clamp(lat,-85,85).toFixed(2),lon.toFixed(2)])}}
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const[lon,lat]=unmerc((r.x0+i/2)/n,(r.y0+j/2)/n),A=clamp(lat,-85,85).toFixed(2),O=lon.toFixed(2),k=[hr,A,O].join();K.push(k);if(!nodes.has(k))miss.push([k,A,O])}
  try{if(miss.length){let j=await get(`https://api.open-meteo.com/v1/forecast?latitude=${miss.map(m=>m[1])}&longitude=${miss.map(m=>m[2])}&hourly=wet_bulb_temperature_2m,weather_code&past_hours=4&forecast_hours=20&timeformat=unixtime`,'json',2);if(!Array.isArray(j))j=[j];
    if(nodes.size>2500)nodes.clear();miss.forEach((m,i)=>nodes.set(m[0],{t:j[i].hourly.time[0],w:j[i].hourly.wet_bulb_temperature_2m,c:j[i].hourly.weather_code}))}
-  const N=K.map(k=>nodes.get(k));if(N.some(x=>!x))return;s.ty={nx,ny,N,key:''};
+  const N=K.map(k=>nodes.get(k));if(N.some(x=>!x))return;s.ty={nx,ny,N,key:''};if(s.one)s.one.ty={nx,ny,N,key:''};
  }catch(e){console.warn('rain or snow',e);if(W&&W.current){const c=(F(W.current.temperature_2m)-32)/1.8;s.ty={nx:2,ny:2,key:'',N:Array(4).fill({t:0,w:[c],c:[0]})}}}
  legend();R.map.triggerRepaint()}
 const nodeAt=(q,t)=>{const h=clamp((t/1e3-q.t)/3600,0,q.w.length-1),i=h|0,j=Math.min(i+1,q.w.length-1),f=h-i,z=c=>c==56||c==57||c==66||c==67?1:0;return[(q.w[i]??9)*(1-f)+(q.w[j]??9)*f,z(q.c[i])*(1-f)+z(q.c[j])*f]};
@@ -430,7 +441,7 @@ const inhr=d=>(10**(d/10)/200)**(1/1.6)/25.4;
 const words=(d,k='rain')=>d<10?'Nothing falling':d<18&&k=='rain'?'Very light rain that may not reach the ground':WORDS[level(d,k)]+' '+k;
 // strength -> height on the graph: 0 to 1 light, 1 to 2 moderate, 2 to 3 heavy
 const START={rain:20,snow:12,ice:15};
-const height=(d,k)=>{const[,a,b,c]=STEPS[k],z=START[k]-2;return d<=z?0:d<a?(d-z)/(a-z):d<b?1+(d-a)/(b-a):Math.min(2.95,2+(d-b)/(c-b)*.8)};
+const height=(d,k)=>{const[,a,b,c]=STEPS[k],z=START[k];return d<=z?0:d<a?(d-z)/(a-z):d<b?1+(d-a)/(b-a):Math.min(2.95,2+(d-b)/(c-b)*.8)};
 // a slight drift in the line: next to nothing at Now, about 2 pixels by 30 minutes, because the guess gets looser.
 // Dry stretches stay flat, and new data eases in instead of jumping.
 const Wg={to:null,cur:null,t:0,on:false,seen:true};
@@ -438,23 +449,23 @@ const wgSee=new IntersectionObserver(e=>Wg.seen=e[e.length-1].isIntersecting);
 function wgDraw(n,dt){const g=$('.rg');if(!g||!Wg.to)return false;const to=Wg.to;if(!Wg.cur||Wg.cur.length!=to.length)Wg.cur=to.slice();const e=1-Math.exp(-dt/350),T=n/1e3;let p='';
  for(let i=0;i<to.length;i++){Wg.cur[i]+=(to[i]-Wg.cur[i])*e;const y=Wg.cur[i],a=(.2+1.8*i/30)*Math.min(1,(102-y)/14);p+=(i?'L':'M')+i*10+' '+Math.min(102,y+a*(.6*Math.sin(T*.9+i*.42)+.4*Math.sin(T*.53-i*.27))).toFixed(2)}
  g.querySelector('.ln').setAttribute('d',p);g.querySelector('.ar').setAttribute('d',p+`L${(to.length-1)*10} 102L0 102Z`);return true}
-function wgLoop(n){if(n-Wg.t<49){requestAnimationFrame(wgLoop);return}const dt=Math.min(200,n-Wg.t);Wg.t=n;if(!$('.rg')){Wg.on=false;Wg.cur=null;return}
- const go=!document.hidden&&Wg.seen&&getComputedStyle($('#world')).visibility!='hidden'&&!document.body.classList.contains('sfull');if(go)wgDraw(n,dt);setTimeout(()=>requestAnimationFrame(wgLoop),go?36:500)}
-function wgStart(){const g=$('.rg');if(!g){Wg.cur=null;return}wgSee.disconnect();wgSee.observe(g);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;wgDraw(performance.now(),0);if(!Wg.on){Wg.on=true;requestAnimationFrame(wgLoop)}}
-function rainGraph(q,k){const n=Math.min(30,q.length-1),sm=i=>{let a=0,c=0;for(let j=Math.max(0,i-1);j<=Math.min(q.length-1,i+1);j++){a+=height(q[j],k);c++}return a/c},Y=[];for(let i=0;i<=n;i++)Y.push(102-34*sm(i));Wg.to=Y;
- let p=`M0 ${Y[0].toFixed(1)}`;for(let i=1;i<=n;i++)p+=`L${i*10} ${Y[i].toFixed(1)}`;
+function wgLoop(n){if(n-Wg.t<49){requestAnimationFrame(wgLoop);return}const dt=Math.min(200,n-Wg.t);Wg.t=n;if(!Wg.to||!$('.rg')){Wg.on=false;Wg.cur=null;return}
+ const go=!document.hidden&&Wg.seen&&getComputedStyle($('#world')).visibility!='hidden'&&!document.body.classList.contains('sfull')&&(!Wg.cur||Wg.to.some(y=>y<102)||Wg.cur.some(y=>y<101.9));if(go)wgDraw(n,dt);setTimeout(()=>requestAnimationFrame(wgLoop),go?36:500)}
+function wgStart(){const g=$('.rg');if(!g||!Wg.to){Wg.cur=null;return}wgSee.disconnect();wgSee.observe(g);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;wgDraw(performance.now(),0);if(!Wg.on){Wg.on=true;requestAnimationFrame(wgLoop)}}
+// q: strength per minute, or null with a short reason. No line is drawn without data, so a flat line always means dry.
+function rainGraph(q,k,title,say){const n=q?Math.min(30,q.length-1):0,sm=i=>{let a=0,c=0;for(let j=Math.max(0,i-1);j<=Math.min(q.length-1,i+1);j++){a+=height(q[j],k);c++}return a/c},Y=[];let p='';if(q)for(let i=0;i<=n;i++){Y.push(102-34*sm(i));p+=(i?'L':'M')+i*10+' '+Y[i].toFixed(1)}Wg.to=q?Y:null;
  const tk=[5,10,15,20,25].map(m=>`<path class="ax" d="M${m*10} 102v5"/>`).join('');
- return`<div class="rg ${k}"><div class="yl" aria-hidden="true"><span>Heavy</span><span>Moderate</span><span>Light</span></div><svg viewBox="0 0 300 102" preserveAspectRatio="none" aria-hidden="true"><path class="gl" d="M0 34H300"/><path class="gl" d="M0 68H300"/><path class="ar" d="${p}L${n*10} 102L0 102Z"/><path class="ln" d="${p}"/><path class="ax" d="M0 102H300"/>${tk}</svg><div class="xl" aria-hidden="true"><span style="left:0">Now</span><span style="left:33.33%">10 min</span><span style="left:66.67%">20 min</span><span style="left:100%">30 min</span></div></div>`}
+ return`<div class="rh"><h2>${title}</h2><span>Next 30 min, estimated</span></div><div class="rg ${k}" role="img" aria-label="${say}"><div class="yl"><span>Heavy</span><span>Moderate</span><span>Light</span></div><div class="pl"><svg viewBox="0 0 300 102" preserveAspectRatio="none"><path class="gl" d="M0 34H300"/><path class="gl" d="M0 68H300"/><path class="ax" d="M0 102H300"/>${tk}${q?`<path class="ar" d="${p}L${n*10} 102L0 102Z"/><path class="ln" d="${p}"/>`:''}</svg>${q?'':`<b>${say}</b>`}</div><div class="xl"><span style="left:0">Now</span><span style="left:33.33%">10 min</span><span style="left:66.67%">20 min</span><span style="left:100%">30 min</span></div></div>`}
 // slide the newest scan along its motion to estimate what falls at home, minute by minute
-function nowcast(){const box=$('#nowcast'),s=prim(),put1=h=>{if(box._h!==h){box._h=h;box.innerHTML=h;wgStart()}};R.overhead=null;const none=h=>{put1(h||'');scene()};if(!home)return none();if(!s||!s.flows.length)return none(['mrms','comp','n0b'].some(k=>on(k)&&R.L[k]&&R.L[k].ask&&!R.L[k].err)?'Checking the radar for rain near you.':'');
- const[x,y]=merc(home.lon,home.lat),u=(x-s.r.box[0])/s.r.box[2],v=(y-s.r.box[1])/s.r.box[3];if(u<.02||v<.02||u>.98||v>.98)return none();
+function nowcast(){const box=$('#nowcast'),s=prim(),out=(q,k,title,say)=>{const h=rainGraph(q,k,title,say);if(box._h!==h){box._h=h;box.innerHTML=h;wgStart()}scene()},blank=say=>out(null,'rain','Rain and snow',say);R.overhead=null;
+ const lay=['mrms','comp','n0b'].filter(on),wait=lay.some(k=>R.L[k]&&(R.L[k].ask||R.L[k].pend)&&!R.L[k].err);
+ if(typeof canMap!='undefined'&&!canMap)return blank('Needs the radar');if(!home)return blank('Waiting for your location');if(!lay.length)return blank('Turn on Rain and snow in Layers');if(!s||!s.flows.length)return blank(wait||!R.ready?'Loading':'Radar did not load');
+ const[x,y]=merc(home.lon,home.lat),u=(x-s.r.box[0])/s.r.box[2],v=(y-s.r.box[1])/s.r.box[3];if(u<.02||v<.02||u>.98||v>.98)return blank(wait?'Loading':'Tap Me on the radar to update');
  const L=s.frames[s.frames.length-1],f=s.flows[s.flows.length-1],d=flowAt(f,u,v),age=Math.max(0,(Date.now()-L.t)/6e4),wet=m=>{let n=0,p=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const q=pix(s,L,u-d[0]*m/f.dt+i/s.W,v-d[1]*m/f.dt+j/s.H);if(q<0)return null;n++;p+=dbz(q)}return p/n};
- if(age>30)return none('Rain timing is paused because the radar picture is over 30 minutes old. Use Refresh now in Settings.');
- const q=[];for(let m=0;m<=62;m++){const w=wet(age+m);if(w==null)break;q.push(w)}if(!q.length)return none();
- R.overhead=q[0];const k=typeAt(s,u,v,Date.now()),name={rain:'Rain',snow:'Snow',ice:'Ice'}[k],go=START[k],r5=m=>Math.max(5,Math.round(m/5)*5),is=(i,a)=>a?q[i]>=go&&(q[i+2]??go)>=go:q[i]<go&&(q[i+3]??0)<go,find=(a,b)=>{for(let i=b;i<Math.min(q.length,61);i++)if(is(i,a))return i;return-1};
- let h='',a=0;if(q[0]>=go){const e=find(false,1);h=`<b>${name} overhead now.</b> ${words(q[0],k)}. `+(e>0?`Could let up in about ${r5(e)} minutes.`:'No clear break in sight on radar.')}
- else{a=find(true,1);if(a>0){const e=find(false,a+1);h=`<b>${name} may start ${a<4?'any minute':`in about ${r5(a)} minutes`}</b>${e>0?`, then let up about ${r5(e-a)} minutes later`:''}.`}else if(q.length>15)h=`<b>Nothing headed your way</b> on radar for the next ${q.length>60?'hour':Math.floor((q.length-1)/5)*5+' minutes'}.`}
- if(h){none(h+(q[0]>=go||(a>0&&a<=30)?rainGraph(q,k):'')+'<p class="note">Estimated from radar motion. New storms can pop up.</p>')}else none()}
+ if(age>30)return blank('Radar is over 30 minutes old');
+ const q=[];for(let m=0;m<=31;m++){const w=wet(age+m);if(w==null)break;q.push(w)}if(q.length<3)return blank(wait?'Loading':'Tap Me on the radar to update');
+ R.overhead=q[0];const k=typeAt(s,u,v,Date.now()),name={rain:'Rain',snow:'Snow',ice:'Ice'}[k],top=Math.max(...q),a=q.findIndex(w=>w>=START[k]);
+ out(q,k,(a<0?'Rain and snow':name)+'',a<0?'Nothing expected in the next 30 minutes':`${WORDS[level(top,k)]} ${k} at most, ${a?`starting in about ${a} minutes`:'falling now'}`)}
 // the clock keeps moving between downloads, so keep the timing honest
 setInterval(()=>{if(!document.hidden)nowcast()},6e4);
 
@@ -769,10 +780,10 @@ if(canMap){initMap();requestAnimationFrame(tick);new ResizeObserver(()=>{$('#rad
 head();buildLayers();legend();locate();
 // one schedule for everything live, set in Settings; a failed try is repeated after 2 minutes
 function refreshAll(){fetchedAt=Date.now();nextAt=fetchedAt+S.every*6e4;loadRadar();refreshRadar();overlays();if(Date.now()-weatherAt>=Math.max(S.every,15)*6e4-3e4||!W)loadWeather();else loadAlerts()}
-async function refreshRadar(){for(const k in R.L){const l=R.L[k];if(l.pend||!l.set)continue;const g=l.gen;R.checks=(R.checks||0)+1;progress();plan(k).then(f=>{if(g==l.gen&&f[f.length-1].t!=l.set.last)loadLayer(k,true);else if(!l.set.P.rgb)precip(l.set)}).catch(retrySoon).finally(()=>{R.checks--;progress()})}}
+async function refreshRadar(){for(const k in R.L){const l=R.L[k];if(l.pend||!l.set)continue;if(l.set.low){loadLayer(k,true);continue}const g=l.gen;R.checks=(R.checks||0)+1;progress();plan(k).then(f=>{if(g==l.gen&&f[f.length-1].t!=l.set.last)loadLayer(k,true);else if(!l.set.P.rgb)precip(l.set)}).catch(retrySoon).finally(()=>{R.checks--;progress()})}}
 const due=()=>{if(!document.hidden&&Date.now()>=nextAt)refreshAll()};setInterval(due,15e3);document.addEventListener('visibilitychange',due);
 
-const VERSION='1.6, December 25, 2026';$('#ver').textContent=VERSION;
+const VERSION='1.7, December 26, 2026';$('#ver').textContent=VERSION;
 $('#reload').onclick=()=>location.reload();if(DEMO)$('#reload').hidden=true;
 if('serviceWorker'in navigator&&isSecureContext&&!DEMO)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 </script></body></html>

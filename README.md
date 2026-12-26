@@ -28,7 +28,7 @@ Repo → **Settings** → **Pages** → Source: **Deploy from a branch** → Bra
   - **Radar:** rain and snow, an unfiltered version, the closest station up close, storm winds, storm height, and future radar.
   - **Satellite:** photos of the land, real-color clouds, infrared clouds and water vapor.
   - **Also on the map:** warnings, storm cells, storm reports, radar stations, range rings and county lines.
-- A small **Loading radar** or **Updating radar** badge shows while new pictures come in. You can keep using the map.
+- A small **Loading radar** or **Updating radar** badge shows while new pictures come in. A rough version plays first, then it sharpens. You can keep using the map.
 - Tap anywhere on the map to see what's falling there, plus any warning or storm at that spot.
 - Rain runs green to red, snow is blue, ice is pink.
 - On wide screens, drag the bar between the forecast and the radar to resize them. **Full screen** hides everything but the radar. The scene has its own full screen button.
@@ -41,7 +41,7 @@ Repo → **Settings** → **Pages** → Source: **Deploy from a branch** → Bra
 - The scene draws at 20 frames a second at most, the radar at 60. Neither one draws while it's off screen.
 
 ## Rain in the next 30 minutes
-When rain, snow or ice is over you or headed your way within 30 minutes, the forecast shows a graph of how hard it may fall: light, moderate or heavy. It comes from sliding the newest radar picture along the way the storm is moving. On a dry day there's no graph, just a sentence.
+The graph at the top of the forecast shows how hard rain, snow or ice may fall over the next 30 minutes: light, moderate or heavy. A flat line at the bottom means it should stay dry. If there's no line at all, the graph is waiting on the radar and says why. It comes from sliding the newest radar picture along the way the storm is moving.
 
 ## What's real and what's a guess
 - Radar pictures arrive every few minutes. The movement between them is estimated so it plays smoothly.
