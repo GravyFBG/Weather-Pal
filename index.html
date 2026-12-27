@@ -63,7 +63,7 @@ dl{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin:0}dl div{border-
 .ctl{display:grid;grid-template-columns:repeat(5,44px);gap:4px}.ctl button{padding:0;min-width:0;display:grid;place-items:center}#play svg{display:block}#bkey[aria-expanded=true]{border-color:var(--acc)}#legend[hidden]{display:none}
 #legend{margin-top:8px;display:grid;gap:3px;font-size:12px;color:var(--dim)}.lr{display:grid;grid-template-columns:44px 1fr;gap:6px}.lr>span{line-height:10px;color:var(--ink)}.lr canvas{display:block;width:100%;height:10px}.lr p{display:flex;margin:2px 0 0;line-height:14px}.lr p i{flex:1;font-style:normal;text-align:center}.lr.nw p{display:none}
 .lay .str{padding:0 0 6px 30px;grid-template-columns:auto 1fr 42px;align-items:center}.lay .str input{grid-column:2;grid-row:1}.lay .str output{grid-column:3;text-align:right}#ticks i.f{background:var(--est)}
-#busy{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--rb,88px) + 52px);z-index:4;display:flex;align-items:center;gap:10px;padding:9px 16px 11px 12px;background:var(--over);color:var(--ink);border:var(--bw) solid var(--line);border-radius:var(--r);overflow:hidden;pointer-events:none;white-space:nowrap;font-family:var(--px);font-weight:600;font-size:15px}#busy[hidden]{display:none}
+#busy{position:absolute;left:12px;bottom:calc(var(--rb,88px) + 12px);z-index:4;display:flex;align-items:center;gap:10px;padding:9px 16px 11px 12px;background:var(--over);color:var(--ink);border:var(--bw) solid var(--line);border-radius:var(--r);overflow:hidden;pointer-events:none;white-space:nowrap;font-family:var(--px);font-weight:600;font-size:15px}#busy[hidden]{display:none}
 #bar{position:absolute;left:0;bottom:0;height:4px;background:var(--acc);width:0;transition:width .2s}
 .spin{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc);animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}body[data-look=cute] .spin{border-top-color:#7a5be0}body[data-look=cute] #bar{background:#7a5be0}
 #probe{position:absolute;left:10px;right:70px;top:76px;max-width:330px;max-height:42%;overflow:auto;background:var(--over);border:var(--bw) solid var(--line);padding:10px 12px;z-index:4}
@@ -81,6 +81,8 @@ select,input[type=search]{width:100%;min-height:44px;background:var(--panel);bor
 .note{color:var(--dim);font-size:13px;margin:0}
 .maplibregl-ctrl-attrib{background:var(--deep)!important;color:var(--dim);font-size:10px}.maplibregl-ctrl-attrib-inner{color:var(--dim)}.maplibregl-ctrl-attrib-button{filter:invert(1)}.maplibregl-ctrl-attrib a{color:var(--dim)!important}
 .maplibregl-ctrl-bottom-right{z-index:2}
+/* open credits make room for the loading badge */
+@media(max-width:640px){body:has(#busy:not([hidden])) .maplibregl-ctrl-attrib.maplibregl-compact-show{margin-bottom:62px}}
 
 .str.off{opacity:.4;filter:grayscale(1);cursor:not-allowed}.str.off input{cursor:not-allowed}
 body.full #world,body.full #split,body.full nav{display:none}body.full #app{grid-template-columns:1fr!important;grid-template-rows:1fr!important}body.full #radar{grid-area:1/1!important;visibility:visible!important}
@@ -155,7 +157,7 @@ body[data-look=cute] #bkey{--c:var(--yel)}
 <dialog id="dlay"><div class="dh"><h2>Layers</h2><button class="cl">Close</button></div><div class="db">
  <section><h2>Radar</h2><p class="note">Check as many as you want. Each one gets its own strength slider.</p><div id="prods"></div></section>
  <section id="sitebox"><h2>Station</h2><select id="site" aria-label="Radar station"></select></section>
- <section><h2>Satellite</h2><p class="note">Photos of the land, plus the newest pictures of the clouds. They stay still while the rain moves.</p><div id="sats"></div></section>
+ <section><h2>Satellite</h2><p class="note">Photos of the land, plus clouds that move along with the radar.</p><div id="sats"></div></section>
  <section><h2>Also on the map</h2><div id="ovs"></div></section>
  <section><h2>Radar history</h2><div class="seg" id="lens"></div></section>
  <section id="futbox"><h2>Future radar length</h2><div class="seg" id="flens"></div></section>
@@ -272,11 +274,13 @@ const LAND=[['demo-land',0,[-14471533.8,6621293.7,-6901808.4,2511525.2]],['land/
 const later=(c,id,go)=>{Promise.resolve(go(c)).then(()=>{const s=R.map.getSource(id);if(s){s.play();setTimeout(()=>s.pause(),500)}}).catch(e=>console.warn('demo picture',e));return c};
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 function demoLand(i,id){const[f,,b]=LAND[i],W=[1800,2400,2400,1200,2400,2400][i],H=[977,1920,1920,960,1920,1920][i],q=(x,y)=>{const L=20037508.3428;return unmerc((x+L)/2/L,(L-y)/2/L)};return{type:'canvas',animate:false,coordinates:[q(b[0],b[1]),q(b[2],b[1]),q(b[2],b[3]),q(b[0],b[3])],canvas:later(cv(W,H),id,async c=>{const g=new Image();g.src=f+'.jpg';await g.decode();c.getContext('2d').drawImage(g,0,0,W,H)})}}
-// cloud pictures for the demo are drawn from the recorded storm, not photographed
-function demoSat(k,id){dn=dn||dnoise();const N=360,R1=N*2;return{type:'canvas',animate:false,coordinates:[dll(-R1,-R1),dll(R1,-R1),dll(R1,R1),dll(-R1,R1)],canvas:later(cv(N,N),id,async c=>{const r=await rec(demoNow()),B=new Float32Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){let s=0;for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++)s+=rpx(r,HX+(i-N/2)*4+a*14+20,HY+(j-N/2)*4+b*14)>70?1:0;B[j*N+i]=s/49}
-  const x=c.getContext('2d'),I=x.createImageData(N,N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const X=(i-N/2)*4,Y=(j-N/2)*4,o=(j*N+i)*4,d=rpx(r,HX+X,HY+Y)/2-32,n=dns(X*.9+50,Y*.9+400),f=dns(X*3.1,Y*3.1+80),band=clamp(B[j*N+i]*1.7,0,1),cl=clamp(Math.max(band*(.75+.5*n),(n-.5)*2.2)+(f-.5)*.35,0,1),t=clamp(cl*.55+clamp((d-15)/40,0,1)*.6,0,1);let q;
-   {const g=150+70*cl+40*(f-.5)-clamp((d-35)/30,0,1)*25;q=[g+14,g+16,g+20,255*clamp(cl*1.25-.1,0,.97)]}
-   I.data.set(q,o)}x.putImageData(I,0,0)})}}
+// clouds for the demo are made from the recorded storm, not photographed
+async function demoClouds(){dn=dn||dnoise();const N=360,h=dc(),[hx,hy]=merc(h.lon,h.lat),c=demoNow(),frames=[];
+ for(const m of REC.filter(m=>m<=c&&m>=c-S.len-15&&(c-m)%15==0)){const r=await rec(m),a=new Uint8Array(N*N);await new Promise(r=>setTimeout(r));
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const X=(i-N/2)*4,Y=(j-N/2)*4;let s=0;for(let b=-3;b<=3;b++)for(let q=-3;q<=3;q++)s+=rpx(r,HX+X+q*14+20,HY+Y+b*14)>70?1:0;
+   const x=X-DVX*m,y=Y-DVY*m,n=dns(x*.9+50,y*.9+400),f=dns(x*3.1,y*3.1+80),band=clamp(s/49*1.7,0,1);a[j*N+i]=255*clamp(Math.max(band*(.75+.5*n),(n-.5)*2.2)+(f-.5)*.35,0,1)}
+  frames.push({t:DT0+m*6e4,a})}
+ return{box:[hx-720/32768,hy-720/32768,1440/32768,1440/32768],W:N,H:N,wild:.35,frames,flows:[]}}
 function demoBadge(){document.body.classList.toggle('demo',DEMO)}
 document.addEventListener('securitypolicyviolation',e=>{if(!DEMO&&/mesonet|open-meteo/.test(e.blockedURI)){DEMO=true;demoBadge();if(R.map){R.map.remove();Object.assign(R,{map:null,ready:false,L:{},sat:{},trash:null,began:false,palDirty:true});R.sites=DSITES.map(([id,name,lat,lon])=>({id,name,lat,lon,type:'NEXRAD'}));home=null;locate();initMap()}else locate()}});
 
@@ -431,6 +435,8 @@ let D=null;
 function retime(){const P=sets(),a=P.filter(([,s])=>!s.P.future).map(x=>x[1]),f=P.filter(([,s])=>s.P.future).map(x=>x[1])[0];D=null;if(a.length){const b0=Math.max(...a.map(s=>s.frames[s.frames.length-1].t));D={a:Math.min(...a.map(s=>s.frames[0].t)),n:b0,b:b0+(S.ahead&&a.some(s=>s.flows.length)?PROJ*6e4:0)};// the forecast ends exactly as far ahead as asked, and the slider runs at one steady rate
  D.c=f?Math.max(D.b,Math.min(f.frames[f.frames.length-1].t,Date.now()+S.flen*36e5)):D.b;D.cut=D.c>D.b?(D.b-D.a)/(D.c-D.a):1}
  else if(f){D={a:f.frames[0].t,n:f.frames[0].t,b:f.frames[0].t,c:Math.min(f.frames[f.frames.length-1].t,Date.now()+S.flen*36e5),cut:0}}
+ // no rain layer on: the clouds run the clock themselves
+ else if(on('geo')&&Cl.set&&Cl.set.frames.length>1){const F=Cl.set.frames,e=F[F.length-1].t;D={a:F[0].t,n:e,b:e,c:e,cut:1,sky:true}}
  if(D){R.t=clamp(R.t||D.n,D.a,D.c);R.p=toP(R.t)}marks()}
 const toT=p=>!D?0:p<=D.cut&&D.cut?D.a+(D.b-D.a)*p/D.cut:D.b+(D.c-D.b)*(p-D.cut)/(1-D.cut||1);
 const toP=t=>!D?0:t<=D.b&&D.cut?(t-D.a)/(D.b-D.a||1)*D.cut:D.cut+(t-D.b)/(D.c-D.b||1)*(1-D.cut);
@@ -532,7 +538,7 @@ function tick(n){requestAnimationFrame(tick);const dt=Math.min(100,n-lastTick);l
 function marks(){const t=$('#ticks');t.textContent='';if(!D)return;const add=(x,c)=>{const i=el('i',null,c);i.style.left=x*100+'%';t.append(i)},P=prim()||(sets().find(([,s])=>!s.P.future)||[])[1],f=on('hrrr')&&R.L.hrrr&&R.L.hrrr.set;if(P)for(const q of P.frames)add(toP(q.t));if(f)for(const q of f.frames)if((q.t>D.b||!D.cut)&&q.t<=D.c)add(toP(q.t),'f');if(D.b>D.n){const u=el('u'),l=toP(D.n);u.style.left=l*100+'%';u.style.width=(toP(D.b)-l)*100+'%';t.append(u)}}
 // steady wording: it only changes when playback crosses from past to estimate to forecast
 function clock(){if(!D){put('#when','--');put('#kind',!ORDER.some(on)?'No radar layer on':ORDER.some(k=>R.L[k]&&R.L[k].err)?'Radar did not load':'Waiting for radar');return}const q=R.play&&!R.drag?3e5:6e4;put('#when',hm(Math.round(R.t/q)*q));if(!R.drag)$('#scrub').value=R.p*1000;
- const k=R.t>D.b||!D.cut?'Forecast':R.t>D.n+6e4?'Estimate':DEMO?'Recorded radar':'Radar';put('#kind',k);$('#kind').className=k[0]=='E'?'proj':k[0]=='F'?'est':''}
+ const k=D.sky?'Clouds':R.t>D.b||!D.cut?'Forecast':R.t>D.n+6e4?'Estimate':DEMO?'Recorded radar':'Radar';put('#kind',k);$('#kind').className=k[0]=='E'?'proj':k[0]=='F'?'est':''}
 function head(){if(!R.map){put('#prod',window.maplibregl?'<b>No radar on this browser</b><small>It needs 3D graphics (WebGL 2) turned on</small>':'<b>Radar did not load</b><small>Reload the page to try again</small>');return}const n=ORDER.filter(on).reverse(),m=n.includes('mrms')?'mrms':n[0],L=n.map(k=>R.L[k]).filter(Boolean),e=L.find(l=>l.err),s=prim()||(sets()[0]||[])[1],st=n.some(k=>PRODS[k].site)&&siteNow(),x=n.length-1+SATS.filter(on).length;
  put('#prod',`<b>${esc(m?PRODS[m].name:SATS.some(on)?'Satellite':'No layers on')}${m&&x?` +${x}`:''}</b><small>${DEMO?'Recorded storm. ':''}${e?esc(e.err)+'. Tap to change.':!m?'Tap to add radar':!s?'Loading':s.P.future?'Forecast made at '+hm(R.meta.init):'Updated '+Math.max(0,Math.round((Date.now()-s.frames[s.frames.length-1].t)/6e4))+' min ago'}${st?'. Station: '+esc(st.name):''}${on('n0s')&&R.L.n0s&&R.L.n0s.set&&R.L.n0s.set.quiet?'. No storm winds here right now':''}</small>`)}
 setInterval(head,2e4);
@@ -542,20 +548,29 @@ function legend(){const L=$('#legend');L.textContent='';const row=(name,words,px
   row('Rain',WORDS,bar('rain',0));if(N.some(n=>n[0]<1.2))row('Snow',WORDS,bar('snow',1));if(N.some(n=>n[1]>.35))row('Ice',WORDS,bar('ice',2));[...L.children].slice(0,-1).forEach(r=>r.classList.add('nw'))}
  const grad=st=>i=>{let k=0;while(k<3&&st[k+1][0]<=i)k++;const f=(i-st[k][0])/(st[k+1][0]-st[k][0]);return[...st[k][1].map((c,j)=>c+(st[k+1][1][j]-c)*f),255]};
  if(on('n0s'))row('Wind',['Toward station','Away'],grad(VEL));if(on('eet'))row('Height',['Low','Medium','Tall','Very tall'],grad(TOP))}
-function stepTo(d){R.play=false;playIcon();if(!D)return;const T=new Set,P=prim()||(sets().find(([,s])=>!s.P.future)||[])[1],f=on('hrrr')&&R.L.hrrr&&R.L.hrrr.set;if(P)P.frames.forEach(q=>T.add(q.t));if(D.b>D.n)for(let i=10;i<=PROJ;i+=10)T.add(D.n+i*6e4);if(f)f.frames.forEach(q=>(q.t>D.b||!D.cut)&&q.t<=D.c&&T.add(q.t));const A=[...T].sort((a,b)=>a-b);R.hold=0;R.t=d>0?A.find(t=>t>R.t+1e3)??A[0]:A.reverse().find(t=>t<R.t-1e3)??A[0];R.p=toP(R.t);R.map.triggerRepaint()}
+function stepTo(d){R.play=false;playIcon();if(!D)return;const T=new Set,P=prim()||(sets().find(([,s])=>!s.P.future)||[])[1],f=on('hrrr')&&R.L.hrrr&&R.L.hrrr.set;if(P)P.frames.forEach(q=>T.add(q.t));if(D.b>D.n)for(let i=10;i<=PROJ;i+=10)T.add(D.n+i*6e4);if(f)f.frames.forEach(q=>(q.t>D.b||!D.cut)&&q.t<=D.c&&T.add(q.t));if(D.sky)Cl.set.frames.forEach(q=>T.add(q.t));const A=[...T].sort((a,b)=>a-b);R.hold=0;R.t=d>0?A.find(t=>t>R.t+1e3)??A[0]:A.reverse().find(t=>t<R.t-1e3)??A[0];R.p=toP(R.t);R.map.triggerRepaint()}
 
 // ---------- clouds ----------
 // Plain white clouds with everything else see-through, so the land photo stays sharp underneath.
-// The satellite picture is coarse (about a mile per dot), so a small one is downloaded and the finish is made here:
-// smoothed as one piece, then given soft, wispy edges and a little shading. The wisps are invented; where clouds are is not.
-// By day it starts from NASA's GOES picture. After dark that one glows with city lights, so infrared takes over.
+// NOAA's satellites take a new picture every 10 minutes. The app loads the ones that cover the radar loop, works out how the
+// clouds moved from each to the next, and slides them along between pictures on the same clock as the rain.
+// A picture is coarse (about half a mile per dot), so its finish is made here: smoothed as one piece, then given soft, wispy
+// edges and a little shading. The wisps are invented; where the clouds are is not. After the newest picture they drift on.
 function sunHeight(lon,lat,t=Date.now()){const d=t/864e5+2440587.5-2451545,g=(357.529+.98560028*d)*Math.PI/180,q=280.459+.98564736*d,L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*Math.PI/180,e=.40909,dec=Math.asin(Math.sin(e)*Math.sin(L)),ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),h=((280.46062+360.98564736*d+lon)*Math.PI/180)-ra,p=lat*Math.PI/180;return Math.asin(Math.sin(p)*Math.sin(dec)+Math.cos(p)*Math.cos(dec)*Math.cos(h))*180/Math.PI}
-function thickness(px,day){const o=new Uint8Array(px.length/4),lo=day?80:180,hi=day?220:246;
- for(let i=0,j=0;i<o.length;i++,j+=4){if(px[j+3]<9)continue;const mn=Math.min(px[j],px[j+1],px[j+2]),mx=Math.max(px[j],px[j+1],px[j+2]);
+// how cloudy each dot is, 0 to 255. sun: 0 at night, 1 by day. ir: the backup infrared picture
+function thickness(px,sun,ir){const n=px.length/4,o=new Uint8Array(n),lo=ir?180:64+16*sun,hi=ir?246:165+55*sun;
+ for(let i=0,j=0;i<n;i++,j+=4){if(px[j+3]<9)continue;const mn=Math.min(px[j],px[j+1],px[j+2]),mx=Math.max(px[j],px[j+1],px[j+2]);
   // infrared turns colorful where cloud tops are coldest, which means thick cloud
-  o[i]=255*(!day&&mx-mn>40?1:clamp((mn-lo)/(hi-lo),0,1))}return o}
+  o[i]=255*(ir&&mx-mn>40?1:clamp((mn-lo)/(hi-lo),0,1))}return o}
+// After dark, city lights show up orange. Cut them out and fill each gap from the sky around it.
+function unlight(px,o,W,H){const bad=new Uint8Array(W*H);let any=0;for(let i=0,j=0;i<bad.length;i++,j+=4)if(px[j]-px[j+2]>8&&px[j]>60){any=1;const x=i%W,y=i/W|0;for(let b=Math.max(0,y-2);b<=Math.min(H-1,y+2);b++)for(let a=Math.max(0,x-2);a<=Math.min(W-1,x+2);a++)bad[b*W+a]=1}
+ if(!any)return;const w=W+1,A=new Float64Array(w*(H+1)),C=new Float64Array(w*(H+1));for(let y=0;y<H;y++){let a=0,c=0;for(let x=0;x<W;x++){const i=y*W+x;if(!bad[i]){a+=o[i];c++}A[(y+1)*w+x+1]=A[y*w+x+1]+a;C[(y+1)*w+x+1]=C[y*w+x+1]+c}}
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!bad[i])continue;let v=0;for(let r=2;r<=64;r*=2){const x0=Math.max(0,x-r),x1=Math.min(W,x+r+1),y0=Math.max(0,y-r)*w,y1=Math.min(H,y+r+1)*w,s=T=>T[y1+x1]-T[y0+x1]-T[y1+x0]+T[y0+x0],c=s(C);if(c>=r*2){v=s(A)/c;break}}o[i]=v}}
+// drop anything smaller than about 3 miles: at night those are leftover lights, not clouds
+function despeck(o,W,H){const R=2,pass=(s,n,m,sn,sm,f)=>{const d=new Uint8Array(s.length);for(let j=0;j<m;j++)for(let i=0;i<n;i++){let v=s[j*sm+i*sn];for(let k=Math.max(0,i-R);k<=Math.min(n-1,i+R);k++)v=f(v,s[j*sm+k*sn]);d[j*sm+i*sn]=v}return d};
+ let a=o;for(const f of[Math.min,Math.max])a=pass(pass(a,W,H,1,W,f),H,W,W,1,f);return a}
 const CLOUD_FS=`#version 300 es
-precision highp float;precision highp int;in vec2 v;out vec4 o;uniform sampler2D T;uniform vec2 sz,org,ext;uniform float tex,wild;
+precision highp float;precision highp int;in vec2 v;out vec4 o;uniform sampler2D T,N;uniform vec2 sz,org,ext;uniform float tex,wild;
 vec4 q(vec2 p){return texture(T,p);}
 float bic(vec2 p){vec2 c=p*sz-.5,k=fract(c);c-=k;vec2 k2=k*k,k3=k2*k,w0=(1.-k)*(1.-k)*(1.-k)/6.,w1=(4.-6.*k2+3.*k3)/6.,w2=(1.+3.*k+3.*k2-3.*k3)/6.,w3=k3/6.,g0=w0+w1,g1=w2+w3,h0=(c-1.+w1/g0+.5)/sz,h1=(c+1.+w3/g1+.5)/sz;
  return (q(h0).r*g0.x+q(vec2(h1.x,h0.y)).r*g1.x)*g0.y+(q(vec2(h0.x,h1.y)).r*g0.x+q(h1).r*g1.x)*g1.y;}
@@ -565,35 +580,83 @@ float h(uvec2 a){a=a*1664525u+1013904223u;a.x+=a.y*1664525u;a.y+=a.x*1664525u;a^
 float n(vec2 p){uvec2 i=uvec2(floor(p));vec2 f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+uvec2(1u,0u)),f.x),mix(h(i+uvec2(0u,1u)),h(i+uvec2(1u,1u)),f.x),f.y);}
 // waves of many sizes; sizes too small to see at this zoom are left out so nothing shimmers
 float fbm(vec2 w,float f,int k){float s=0.,a=.5,t=0.;for(int i=0;i<k;i++){float g=a*(1.-smoothstep(.2,.5,f*tex));s+=(n(w*f+float(i)*17.)-.5)*g;t+=a;a*=.55;f*=2.07;}return s/t;}
-void main(){vec2 w=org+v*ext,e=1./sz;
+// N says how far the clouds here have come, so the wisps travel with them
+void main(){vec2 w=org+(v-texture(N,v).rg)*ext,e=1./sz;
  vec2 b=vec2(fbm(w,2600.,3),fbm(w+vec2(.31,.17),2600.,3))*(2.+3.*wild)*e;
  float d=soft(v+b),l=soft(v+b-e*vec2(1.6,2.2)),m=fbm(w*vec2(1.,1.35),5200.,6),edge=4.*d*(1.-d);
  float x=d+m*mix(.42*edge+.12*d,1.05*edge+.35*d,wild),a=smoothstep(mix(.05,.16,wild),mix(.97,.86,wild),x)*.9,s=clamp(.94+(d-l)*.6+m*.3,.72,1.);
- o=vec4(vec3(s*.97,s*.985,s)*a,a);}`;
-const Cl={gen:0,key:'',box:null,tiles:new Map,cv:null};
-function cloudBake(a,W,H,tb,box,day){if(!Cl.gl){const c=Cl.gc=document.createElement('canvas'),g=Cl.gl=c.getContext('webgl2',{premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true});if(!g)throw Error('no WebGL for clouds');const sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(x));return x},p=Cl.p=g.createProgram();
-  g.attachShader(p,sh(g.VERTEX_SHADER,`#version 300 es
-in vec2 a;out vec2 v;uniform vec4 r;void main(){v=r.xy+a*r.zw;gl_Position=vec4(a.x*2.-1.,1.-a.y*2.,0.,1.);}`));g.attachShader(p,sh(g.FRAGMENT_SHADER,CLOUD_FS));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));
-  g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),g.STATIC_DRAW);const l=g.getAttribLocation(p,'a');g.enableVertexAttribArray(l);g.vertexAttribPointer(l,2,g.FLOAT,false,0,0);Cl.t=g.createTexture()}
- const g=Cl.gl,C=Cl.cv,U=n=>g.getUniformLocation(Cl.p,n);if(Cl.gc.width!=C.width||Cl.gc.height!=C.height){Cl.gc.width=C.width;Cl.gc.height=C.height}g.viewport(0,0,C.width,C.height);g.bindTexture(g.TEXTURE_2D,Cl.t);g.pixelStorei(g.UNPACK_ALIGNMENT,1);g.texImage2D(g.TEXTURE_2D,0,g.R8,W,H,0,g.RED,g.UNSIGNED_BYTE,a);for(const[k,q]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,q);
- g.useProgram(Cl.p);g.uniform4f(U('r'),(box[0]-tb[0])/tb[2],(box[1]-tb[1])/tb[3],box[2]/tb[2],box[3]/tb[3]);g.uniform2f(U('sz'),W,H);g.uniform2f(U('org'),tb[0],tb[1]);g.uniform2f(U('ext'),tb[2],tb[3]);g.uniform1f(U('tex'),box[2]/C.width);g.uniform1f(U('wild'),day?0:1);// the daytime picture has real detail of its own, so it needs less help
- g.drawArrays(g.TRIANGLE_STRIP,0,4);
- const x=C.getContext('2d');x.clearRect(0,0,C.width,C.height);x.drawImage(Cl.gc,0,0)}
-async function cloudGet(day,side,z,x,y){const k=[day,side,fetchedAt/6e5|0,z,x,y].join();if(Cl.tiles.has(k))return Cl.tiles.get(k);
- const p=(async()=>{const r=await fetch(day?`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GOES-${side}_ABI_GeoColor/default/default/GoogleMapsCompatible_Level7/${z}/${y}/${x}.png`:`${TILE}goes_${side.toLowerCase()}_conus_ch13/${z}/${x}/${y}.png?_=${fetchedAt/6e5|0}`);if(!r.ok)throw Error('clouds '+r.status);const b=await createImageBitmap(await r.blob()),c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(b,0,0,256,256);b.close();return thickness(g.getImageData(0,0,256,256).data,day)})();
- Cl.tiles.set(k,p);p.catch(()=>Cl.tiles.delete(k));while(Cl.tiles.size>48)Cl.tiles.delete(Cl.tiles.keys().next().value);return p}
-const cloudCorners=b=>[unmerc(b[0],b[1]),unmerc(b[0]+b[2],b[1]),unmerc(b[0]+b[2],b[1]+b[3]),unmerc(b[0],b[1]+b[3])];
+ o=vec4(s*a,a,0.,1.);}`;
+const CLOUD_DRAW=`#version 300 es
+precision highp float;in vec2 v;out vec4 o;uniform sampler2D A,B,F;uniform float f,ext,op;uniform vec2 sz;uniform int cubic;
+vec2 g(sampler2D t,vec2 p){if(cubic<1)return texture(t,p).rg;vec2 c=p*sz-.5,k=fract(c);c-=k;vec2 k2=k*k,k3=k2*k,w0=(1.-k)*(1.-k)*(1.-k)/6.,w1=(4.-6.*k2+3.*k3)/6.,w2=(1.+3.*k+3.*k2-3.*k3)/6.,w3=k3/6.,g0=w0+w1,g1=w2+w3,h0=(c-1.+w1/g0+.5)/sz,h1=(c+1.+w3/g1+.5)/sz;
+ return (texture(t,h0).rg*g0.x+texture(t,vec2(h1.x,h0.y)).rg*g1.x)*g0.y+(texture(t,vec2(h0.x,h1.y)).rg*g0.x+texture(t,h1).rg*g1.x)*g1.y;}
+// 1 inside the picture, fading to 0 at its edge
+float inside(vec2 p){vec2 e=smoothstep(vec2(0.),vec2(.04),min(p,1.-p));return e.x*e.y;}
+void main(){vec2 d=texture(F,v).rg,c;if(ext>0.){vec2 p=v-d*ext;c=g(A,p)*inside(p);}else{vec2 p=v-d*f,q=v+d*(1.-f);float a=inside(p)*(1.-f),b=inside(q)*f;c=(g(A,p)*a+g(B,q)*b)/max(a+b,1e-4);}
+ o=vec4(vec3(.97,.985,1.)*c.r,c.g)*op;}`;
+const Cl={gen:0,key:'',box:null,pics:new Map,set:null,next:null,junk:[]};
+const NESDIS='https://satellitemaps.nesdis.noaa.gov/arcgis/rest/services/MERGEDGC_Last_24hr/ImageServer/',WORLD=40075016.686,TEN=6e5;
+const picture=async(url)=>{const b=await createImageBitmap(await get(url,'blob',2)),c=document.createElement('canvas');c.width=b.width;c.height=b.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(b,0,0);b.close();return g.getImageData(0,0,c.width,c.height).data};
+const cached=(k,f)=>{if(Cl.pics.has(k))return Cl.pics.get(k);const p=f();Cl.pics.set(k,p);p.catch(()=>Cl.pics.delete(k));while(Cl.pics.size>48)Cl.pics.delete(Cl.pics.keys().next().value);return p};
+// which pictures to use: every 10, 20 or 30 minutes depending on the length of the loop, plus the newest
+async function cloudTimes(){const j=await cached('list'+fetchedAt,()=>get(NESDIS+'query?where=1%3D1&outFields=start_time&orderByFields=start_time+DESC&resultRecordCount=40&returnGeometry=false&f=json&_='+fetchedAt,'json',2));if(!j.features||!j.features.length)throw Error('no cloud pictures listed');
+ const a=[...new Set(j.features.map(f=>f.attributes.start_time))].sort((x,y)=>x-y),last=a[a.length-1],st=(S.len<=60?1:S.len<=120?2:3)*TEN,from=Date.now()-S.len*6e4-st;if(Date.now()-last>3*36e5)throw Error('cloud pictures are old');return a.filter(t=>t==last||t%st==0&&t>=from)}
+const cloudPic=(t,box,W,H)=>cached([t,W,H,...box].join(),async()=>{const X=x=>Math.round((x-.5)*WORLD),px=await picture(`${NESDIS}exportImage?bbox=${X(box[0])},${-X(box[1]+box[3])},${X(box[0]+box[2])},${-X(box[1])}&bboxSR=3857&imageSR=3857&size=${W},${H}&format=jpg&time=${t}&f=image`);
+ if(px.length!=W*H*4||!px.some((v,i)=>v&&(i&3)<3))throw Error('empty cloud picture');const[lon,lat]=unmerc(box[0]+box[2]/2,box[1]+box[3]/2),h=sunHeight(lon,lat,t),a=thickness(px,clamp((h+2)/10,0,1));if(h>=4)return a;unlight(px,a,W,H);return despeck(a,W,H)});
+// if NOAA's picture server is down: one still picture from NASA by day, or infrared by night
+async function cloudBackup(box,zoom){const c=R.map.getCenter(),day=isDay(),side=c.lng<-109?'West':'East',z=clamp(Math.round(zoom)-1,3,6),N=2**z,X=Math.floor(box[0]*N),Y=Math.floor(box[1]*N),nx=Math.min(N-1,Math.floor((box[0]+box[2])*N))-X+1,ny=Math.min(N-1,Math.floor((box[1]+box[3])*N))-Y+1,W=nx*256,H=ny*256,a=new Uint8Array(W*H);let ok=0;
+ await Promise.all(Array.from({length:nx*ny},async(_,i)=>{const x=i%nx,y=i/nx|0;try{const d=await cached([day,side,fetchedAt,z,X+x,Y+y].join(),async()=>thickness(await picture(day?`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GOES-${side}_ABI_GeoColor/default/default/GoogleMapsCompatible_Level7/${z}/${Y+y}/${X+x}.png`:`${TILE}goes_${side.toLowerCase()}_conus_ch13/${z}/${X+x}/${Y+y}.png?_=${fetchedAt/6e5|0}`),1,!day));ok++;for(let j=0;j<256;j++)a.set(d.subarray(j*256,(j+1)*256),(y*256+j)*W+x*256)}catch(e){console.warn('clouds',e.message)}}));
+ if(!ok)throw Error('no cloud pictures');return{box:[X/N,Y/N,nx/N,ny/N],W,H,wild:day?0:1,frames:[{t:Date.now(),a}],flows:[]}}
 function cloudView(){const b=R.map.getBounds(),[x0,y0]=merc(b.getWest(),Math.min(80,b.getNorth())),[x1,y1]=merc(b.getEast(),Math.max(-80,b.getSouth()));return[x0,y0,x1,y1]}
-function cloudSource(){if(!Cl.cv){Cl.cv=document.createElement('canvas');Cl.cv.width=Cl.cv.height=4}const[x0,y0,x1,y1]=cloudView();Cl.key='';return{type:'canvas',canvas:Cl.cv,animate:false,coordinates:cloudCorners(Cl.box||[x0,y0,x1-x0,y1-y0]),attribution:'Clouds: NOAA GOES, CIRA, NASA GIBS'}}
-async function cloudUpdate(west){const v=cloudView(),zoom=R.map.getZoom(),day=isDay(),side=west?'West':'East',key=[day,side,fetchedAt/6e5|0].join(),b=Cl.box;
- if(Cl.key==key&&b&&v[0]>=b[0]&&v[1]>=b[1]&&v[2]<=b[0]+b[2]&&v[3]<=b[1]+b[3]&&Math.abs(zoom-Cl.zoom)<.8)return;const g=++Cl.gen;
- // a bit more than the screen shows, so small moves need nothing new
- const px=(v[2]-v[0])*.22,py=(v[3]-v[1])*.22,box=[Math.max(0,v[0]-px),Math.max(0,v[1]-py)];box[2]=Math.min(1,v[2]+px)-box[0];box[3]=Math.min(1,v[3]+py)-box[1];
- const z=clamp(Math.round(zoom)-1,3,6),N=2**z,X=Math.floor(box[0]*N),Y=Math.floor(box[1]*N),nx=Math.min(N-1,Math.floor((box[0]+box[2])*N))-X+1,ny=Math.min(N-1,Math.floor((box[1]+box[3])*N))-Y+1,W=nx*256,H=ny*256,a=new Uint8Array(W*H);let ok=0;
- await Promise.all(Array.from({length:nx*ny},async(_,i)=>{const x=i%nx,y=i/nx|0;try{const d=await cloudGet(day,side,z,X+x,Y+y);ok++;for(let j=0;j<256;j++)a.set(d.subarray(j*256,(j+1)*256),(y*256+j)*W+x*256)}catch(e){console.warn('clouds',e.message)}}));
- const s=R.map&&R.map.getSource('sat-geo');if(g!=Cl.gen||!s)return;if(!ok){retrySoon();return}
- const big=1536/Math.max(box[2],box[3]),w=Math.round(box[2]*big),h=Math.round(box[3]*big);if(Cl.cv.width!=w||Cl.cv.height!=h){Cl.cv.width=w;Cl.cv.height=h}
- cloudBake(a,W,H,[X/N,Y/N,nx/N,ny/N],box,day);Object.assign(Cl,{key,box,zoom});s.setCoordinates(cloudCorners(box));s.play();clearTimeout(Cl.stop);Cl.stop=setTimeout(()=>s.pause(),400)}
+async function cloudUpdate(){const v=cloudView(),zoom=R.map.getZoom(),key=[fetchedAt,S.len,DEMO&&home?home.lat:''].join(),b=Cl.box;
+ if(Cl.key==key&&b&&v[0]>=b[0]&&v[1]>=b[1]&&v[2]<=b[0]+b[2]&&v[3]<=b[1]+b[3]&&Math.abs(zoom-Cl.zoom)<.8)return;const g=++Cl.gen,stale=()=>g!=Cl.gen||!R.map||!on('geo');
+ let s;if(DEMO)s=await demoClouds();else{
+  // Extra room on every side: clouds can blow in from about 90 miles away, and small moves need nothing new.
+  // The same area is kept across refreshes, so only the newest picture has to be downloaded.
+  let box=b&&v[0]>=b[0]&&v[1]>=b[1]&&v[2]<=b[0]+b[2]&&v[3]<=b[1]+b[3]&&Math.abs(zoom-Cl.zoom)<.8?b:null;const lat=unmerc(.5,(v[1]+v[3])/2)[1],km=WORLD/1e3*Math.cos(lat*Math.PI/180);
+  if(!box){const px=Math.max((v[2]-v[0])*.22,150/km),py=Math.max((v[3]-v[1])*.22,150/km);box=[Math.max(0,v[0]-px),Math.max(0,v[1]-py)];box[2]=Math.min(1,v[2]+px)-box[0];box[3]=Math.min(1,v[3]+py)-box[1]}
+  const big=Math.min(768,Math.max(box[2],box[3])*km)/Math.max(box[2],box[3]),W=Math.round(box[2]*big),H=Math.round(box[3]*big),mk=f=>({box,W,H,wild:.12,frames:f,flows:[]});
+  Object.assign(Cl,{key,box,zoom});
+  try{const T=await cloudTimes(),one=async t=>({t:t+18e4,a:await cloudPic(t,box,W,H)});if(stale())return;
+   // no new picture since last time
+   if(Cl.set&&Cl.set.box==box&&Cl.set.want==T.join())return;const all=T.map(t=>one(t).catch(e=>{console.warn('clouds',e.message);return null}));
+   // nothing here yet: show the newest picture right away, then set it moving
+   if(!Cl.set||Cl.set.box!=box){const f=await all[all.length-1];if(stale())return;if(f)Cl.next=mk([{...f}]),R.map.triggerRepaint()}
+   s=mk((await Promise.all(all)).filter(Boolean));if(!s.frames.length)throw Error('no cloud pictures');if(s.frames.length<T.length)retrySoon();else s.want=T.join()}
+  catch(e){if(stale())return;console.warn('clouds',e.message);try{s=await cloudBackup(box,zoom)}catch(e){if(!stale())Cl.key='';throw e}finally{retrySoon()}}}
+ if(stale())return;Object.assign(Cl,{key,box:s.box==Cl.box||!DEMO?Cl.box:s.box,zoom});
+ await cloudFlow(s);if(stale())return;Cl.next=s;R.map.triggerRepaint()}
+// how the clouds moved from each picture to the next, and how far each spot has come since the first
+async function cloudFlow(s){let prior=null;const lift=f=>f.sc||(f.sc=f.a.map(v=>v>8?84+v*.67:0));for(let i=0;i<s.frames.length-1;i++){const a=s.frames[i],b=s.frames[i+1],f=await calcFlow(lift(a),lift(b),s.W,s.H,prior);f.dt=(b.t-a.t)/6e4;prior=f.g;s.flows.push(f)}
+ for(const f of s.frames)f.sc=null;steady(s.flows);if(!s.flows.length)return;
+ let p=null;s.flows.forEach((f,i)=>{const n=f.u.length,S={gw:f.gw,gh:f.gh,u:new Float32Array(n),v:new Float32Array(n)};for(let k=0;k<n;k++){const x=(k%f.gw+.5)/f.gw,y=((k/f.gw|0)+.5)/f.gh,q=p?flowAt(p,x-f.u[k],y-f.v[k]):[0,0];S.u[k]=q[0]+f.u[k];S.v[k]=q[1]+f.v[k]}s.frames[i+1].come=p=S});
+ // past the newest picture, lean on the average drift so a long guess does not tear the clouds apart
+ const l=s.flows[s.flows.length-1],avg=a=>a.reduce((x,y)=>x+y,0)/a.length,U=avg(l.u),V=avg(l.v);s.drift={gw:l.gw,gh:l.gh,dt:l.dt,u:l.u.map(x=>(x+U)/2),v:l.v.map(x=>(x+V)/2)}}
+const cloudLayer=()=>({id:'sat-geo',type:'custom',renderingMode:'2d',
+ onAdd(m,gl){const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x},
+   prog=(vs,fs,names)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};for(const n of names)u[n]=gl.getUniformLocation(p,n);return{p,u}};
+  this.bk=prog(`#version 300 es
+in vec2 a;out vec2 v;void main(){v=a;gl_Position=vec4(a*2.-1.,0.,1.);}`,CLOUD_FS,['T','N','sz','org','ext','tex','wild']);this.dr=prog(VS,CLOUD_DRAW,['box','A','B','F','f','ext','op','sz','cubic']);
+  this.vao=gl.createVertexArray();gl.bindVertexArray(this.vao);this.b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindVertexArray(null);this.fb=gl.createFramebuffer();
+  this.zero=radarLayer.tex(gl,1,1,gl.RG16F,gl.RG,gl.FLOAT,new Float32Array(2),true)},
+ onRemove(m,gl){for(const s of[Cl.set,Cl.next,...Cl.junk])if(s)this.free(gl,s);Object.assign(Cl,{set:null,next:null,junk:[],key:'',box:null});Cl.gen++;if(D&&D.sky)retime();gl.deleteTexture(this.zero);gl.deleteFramebuffer(this.fb);gl.deleteVertexArray(this.vao);gl.deleteBuffer(this.b);gl.deleteProgram(this.bk.p);gl.deleteProgram(this.dr.p)},
+ free(gl,s){for(const f of[...s.frames,...s.flows,s.drift])if(f&&f.tex){gl.deleteTexture(f.tex);f.tex=null}},
+ field(gl,f){if(!f)return this.zero;if(!f.tex){const n=f.u.length,d=new Float32Array(n*2);for(let i=0;i<n;i++){d[2*i]=f.u[i];d[2*i+1]=f.v[i]}f.tex=radarLayer.tex(gl,f.gw,f.gh,gl.RG16F,gl.RG,gl.FLOAT,d,true)}return f.tex},
+ bind(gl,u,list){list.forEach(([n,t],i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(u[n],i)})},
+ bake(gl,s,f){const big=1536/Math.max(s.box[2],s.box[3]),w=s.tw=Math.round(s.box[2]*big),h=s.th=Math.round(s.box[3]*big),was=gl.getParameter(gl.FRAMEBUFFER_BINDING),vp=gl.getParameter(gl.VIEWPORT),{p,u}=this.bk;gl.activeTexture(gl.TEXTURE0);
+  const src=radarLayer.tex(gl,s.W,s.H,gl.R8,gl.RED,gl.UNSIGNED_BYTE,f.a,true),come=this.field(gl,f.come);f.tex=radarLayer.tex(gl,w,h,gl.RG8,gl.RG,gl.UNSIGNED_BYTE,null,true);gl.bindFramebuffer(gl.FRAMEBUFFER,this.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,f.tex,0);gl.viewport(0,0,w,h);gl.disable(gl.BLEND);gl.useProgram(p);
+  this.bind(gl,u,[['T',src],['N',come]]);gl.uniform2f(u.sz,s.W,s.H);gl.uniform2f(u.org,s.box[0],s.box[1]);gl.uniform2f(u.ext,s.box[2],s.box[3]);gl.uniform1f(u.tex,s.box[2]/w);gl.uniform1f(u.wild,s.wild);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,null,0);gl.bindFramebuffer(gl.FRAMEBUFFER,was);gl.viewport(...vp);gl.enable(gl.BLEND);gl.deleteTexture(src);if(f.come&&f.come.tex){gl.deleteTexture(f.come.tex);f.come.tex=null}},
+ draw(gl,s,t,op){const F=s.frames,n=F.length,{p,u}=this.dr;let a=0,b=0,f=0,ext=0,fl=null;if(t>=F[n-1].t){a=b=n-1;if(s.drift){fl=s.drift;ext=Math.min(150,(t-F[n-1].t)/6e4)/fl.dt}}else if(t>F[0].t){while(F[a+1].t<=t)a++;b=a+1;f=(t-F[a].t)/(F[b].t-F[a].t);fl=s.flows[a]}
+  const M=R.map,cw=M.getCanvas().clientWidth,ch=M.getCanvas().clientHeight,B=s.box,p0=M.project(unmerc(B[0],B[1])),p1=M.project(unmerc(B[0]+B[2],B[1]+B[3]));gl.useProgram(p);gl.uniform4f(u.box,2*p0.x/cw-1,1-2*p0.y/ch,2*p1.x/cw-1,1-2*p1.y/ch);
+  this.bind(gl,u,[['A',F[a].tex],['B',F[b].tex],['F',this.field(gl,fl)]]);gl.uniform1f(u.f,f);gl.uniform1f(u.ext,ext);gl.uniform1f(u.op,op);gl.uniform2f(u.sz,s.tw,s.th);gl.uniform1i(u.cubic,(p1.x-p0.x)/s.tw*devicePixelRatio>1.8?1:0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)},
+ render(gl){gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.disable(gl.STENCIL_TEST);gl.bindVertexArray(this.vao);
+  // finish one new picture per screen refresh, so playback never hitches, and switch over when all are ready
+  if(Cl.next){const f=Cl.next.frames.find(f=>!f.tex);if(f)this.bake(gl,Cl.next,f);if(Cl.next.frames.every(f=>f.tex)){if(Cl.set)this.free(gl,Cl.set);Cl.set=Cl.next;Cl.next=null;if(!D||D.sky)retime()}R.map.triggerRepaint()}
+  const s=Cl.set;if(s){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);const t=D?R.t:s.frames[s.frames.length-1].t,op=S.str.geo/100,n=performance.now();
+   // when the loop starts over, melt from the last sky into the first instead of jumping
+   if(R.play&&Cl.at-t>9e5){Cl.from=Cl.at;Cl.jump=n}Cl.at=t;const k=Cl.from?clamp((n-Cl.jump)/700,0,1):1;if(k<1){this.draw(gl,s,Cl.from,op*(1-k));this.draw(gl,s,t,op*k);R.map.triggerRepaint()}else{Cl.from=0;this.draw(gl,s,t,op)}}
+  gl.bindVertexArray(null);gl.activeTexture(gl.TEXTURE0)}});
 
 const EMPTY={type:'FeatureCollection',features:[]};
 const WC={TO:'#ff2a2a',SV:'#ffb020',FF:'#2fe06a',MA:'#ff9d5c',FA:'#38b26f',FL:'#38b26f',SQ:'#c77dff',DS:'#d9b27c'};
@@ -614,7 +677,7 @@ function initMap(){
   layers:[{id:'bg',type:'background',paint:{'background-color':'#0a0d16'}},{id:'water',type:'fill',source:'osm','source-layer':'water',paint:{'fill-color':'#141d33'}},{id:'roads',type:'line',source:'osm','source-layer':'transportation',minzoom:6,filter:['in',['get','class'],['literal',['motorway','trunk','primary','secondary','tertiary','minor']]],paint:{'line-color':'#38435f','line-width':['interpolate',['linear'],['zoom'],6,.4,12,1.4,16,6]}},{id:'county',type:'raster',source:'county',layout:{visibility:'none'},paint:{'raster-opacity':.5}},{id:'states',type:'line',source:'states',maxzoom:DEMO?10:5,paint:{'line-color':'#5b6890','line-width':['interpolate',['linear'],['zoom'],3,.8,8,1.6]}},
    // the built-in outline is simplified, so real borders take over once zoomed in
    ...(DEMO?[]:[{id:'bound',type:'line',source:'osm','source-layer':'boundary',minzoom:5,filter:['all',['<=',['get','admin_level'],4],['!=',['get','maritime'],1]],layout:{'line-join':'round'},paint:{'line-color':'#8d9cd0','line-width':['interpolate',['linear'],['zoom'],5,1,10,2.2]}}]),...LABELS].filter(l=>!DEMO||l.source!='osm'&&l.id!='county')}});
- m.touchZoomRotate.disableRotation();m.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'Radar: <a href="https://mesonet.agron.iastate.edu/">IEM</a> / NOAA NWS | Clouds: NOAA GOES, CIRA, NASA GIBS'}));
+ m.touchZoomRotate.disableRotation();m.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'Radar: <a href="https://mesonet.agron.iastate.edu/">IEM</a> / NOAA NWS | Clouds: NOAA GOES, CIRA'}));
  m.on('error',e=>{console.warn('map',e.error&&e.error.message);
   // if the seamless photo keeps failing, fall back to the USGS one at every zoom
   if(e.sourceId=='sat-land0'&&!DEMO&&!R.noS2&&(R.s2bad=(R.s2bad||0)+1)>5){R.noS2=true;R.sat.land='';for(const id of['sat-land0','sat-land2'])if(m.getLayer(id)){m.removeLayer(id);m.removeSource(id)}satellites()}});
@@ -631,10 +694,12 @@ function initMap(){
   L('me','circle','me',{'circle-radius':7,'circle-color':'#58b4ff','circle-stroke-color':'#fff','circle-stroke-width':2.5});
   if(DEMO)for(const[n,,lat,lon]of CITIES)new maplibregl.Marker({element:el('div',`<i></i>${esc(n)}`,'city'),anchor:'left',offset:[6,0]}).setLngLat([lon,lat]).addTo(m);
   R.ready=true;showHome();overlays();loadRadar()});
+ // credits open at first, then fold into the i button like they do after a drag
+ setTimeout(()=>{const a=document.querySelector('#map .maplibregl-compact-show');if(a){a.classList.remove('maplibregl-compact-show');a.removeAttribute('open')}},7e3);
  let deb;m.on('moveend',()=>{clearTimeout(deb);deb=setTimeout(()=>{loadRadar();satellites()},350)});
  m.on('click',tap)}
 // ---------- satellite ----------
-const SATDEF={land:['Satellite photo','Real pictures of the ground. Pinch in to see streets, houses and fields.'],geo:['Clouds','White clouds over the map, smoothed so they look soft. After dark it uses infrared, which can miss fog and low clouds.']};
+const SATDEF={land:['Satellite photo','Real pictures of the ground. Pinch in to see streets, houses and fields.'],geo:['Clouds','Real clouds from NOAA satellites, moving with the radar. The newest picture is usually 20 to 40 minutes old, so the last stretch is an estimate. Snow on the ground can look like cloud.']};
 // Zoomed out: one seamless photo of the whole country, ocean included. Up close: sharper USGS aerial photos.
 const S2='https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg',S2BY='Land: <a href="https://s2maps.eu">Sentinel-2 cloudless</a> by <a href="https://eox.at">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2016 &amp; 2017), USDA, USGS';
 const USGS='https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}',ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
@@ -645,13 +710,13 @@ const CLOSEUPS=false;
 const isDay=()=>{const c=R.map.getCenter();return sunHeight(c.lng,c.lat)>8};
 function satParts(k){const z=R.map.getZoom(),r=(t,max,a)=>({type:'raster',tiles:[t],tileSize:256,maxzoom:max,attribution:a});
  if(k=='land')return DEMO?LAND.map((l,i)=>['sat-land'+i,l[1],()=>demoLand(i,'sat-land'+i)]).filter(p=>z>=p[1]-.7||R.map.getSource(p[0])):[...(R.noS2?[]:[['sat-land0',0,()=>r(S2,13,S2BY)]]),['sat-land2',R.noS2?0:11,()=>r(USGS,16,'USGS The National Map')],...(CLOSEUPS?[['sat-land1',14.5,()=>r(ESRI,19,'Close-ups: Esri, Vantor, Earthstar Geographics, GIS User Community')]]:[])];
- if(DEMO)return[['sat-'+k,0,()=>demoSat(k,'sat-'+k)]];
- return[['sat-'+k,0,cloudSource]]}
-function satellites(){const m=R.map;if(!R.ready)return;const west=m.getCenter().lng<-109,have=()=>m.getStyle().layers.map(l=>l.id);R.sat=R.sat||{};
+ return[['sat-geo',0,null]]}
+function satellites(){const m=R.map;if(!R.ready)return;const have=()=>m.getLayersOrder();R.sat=R.sat||{};
  for(const k of SATS){const key=!on(k)?'':k=='land'?'land':DEMO?'demo'+(home?home.lat:''):k,pre='sat-'+k;
-  if(R.sat[k]!==key){for(const id of have())if(id.startsWith(pre)){m.removeLayer(id);m.removeSource(id)}R.sat[k]=key}if(!key)continue;
+  if(R.sat[k]!==key){for(const id of have())if(id.startsWith(pre)){m.removeLayer(id);if(m.getSource(id))m.removeSource(id)}R.sat[k]=key}if(!key)continue;
   const L=have(),up=L.find(id=>SATS.slice(SATS.indexOf(k)+1).some(q=>id.startsWith('sat-'+q)))||(L.includes('county')?'county':'states');
-  for(const[id,min,src]of satParts(k)){if(!m.getSource(id)){m.addSource(id,src());m.addLayer({id,type:'raster',source:id,...(min?{minzoom:min}:{}),paint:{'raster-opacity':1,'raster-fade-duration':250,...(id=='sat-land0'&&!DEMO?{'raster-brightness-min':.06,'raster-saturation':.05,'raster-contrast':.08}:{})}},up)}m.setPaintProperty(id,'raster-opacity',id=='sat-land2'&&!R.noS2?['interpolate',['linear'],['zoom'],11,0,12.2,S.str[k]/100]:S.str[k]/100)}if(k=='geo'&&!DEMO)cloudUpdate(west).catch(e=>console.warn('clouds',e))}}
+  if(k=='geo'){if(!m.getLayer('sat-geo'))m.addLayer(cloudLayer(),up);m.triggerRepaint();cloudUpdate().catch(e=>console.warn('clouds',e));continue}
+  for(const[id,min,src]of satParts(k)){if(!m.getSource(id)){m.addSource(id,src());m.addLayer({id,type:'raster',source:id,...(min?{minzoom:min}:{}),paint:{'raster-opacity':1,'raster-fade-duration':250,...(id=='sat-land0'&&!DEMO?{'raster-brightness-min':.06,'raster-saturation':.05,'raster-contrast':.08}:{})}},up)}m.setPaintProperty(id,'raster-opacity',id=='sat-land2'&&!R.noS2?['interpolate',['linear'],['zoom'],11,0,12.2,S.str[k]/100]:S.str[k]/100)}}}
 const fc=f=>({type:'FeatureCollection',features:f}),pt=(lon,lat,p={})=>({type:'Feature',properties:p,geometry:{type:'Point',coordinates:[lon,lat]}});
 const setSrc=(s,f)=>{const x=R.ready&&R.map.getSource(s);if(x)x.setData(fc(f))};
 function showHome(){if(!R.ready)return;setSrc('me',home?[pt(home.lon,home.lat)]:[]);sitesDraw()}
@@ -810,12 +875,12 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t
 const seg=(box,items,cur,fn)=>{box.textContent='';for(const[v,l]of items){const b=el('button',esc(l));b.setAttribute('aria-pressed',v==cur());b.onclick=()=>{fn(v);save();seg(box,items,cur,fn)};box.append(b)}};
 const OVS={warn:['Warnings','Tornado, severe storm, flood and other warning outlines'],cells:['Storm cells','Hail, rotation and 45-minute paths from each radar'],reports:['Storm reports','What people reported in the last 12 hours'],sites:['Radar stations','Tap one to switch to it'],rings:['Range rings','25, 50, 100 and 150 miles'],county:['County lines','']};
 function opt(type,name,l,d,on,fn){const o=el('label',`<input type="${type}" name="${name}"${on?' checked':''}><span>${esc(l)}<small>${esc(d)}</small></span>`,'opt');o.firstChild.onchange=e=>fn(e.target.checked);return o}
-const strength=(k,name)=>{const l=el('label',`<span class="note">Strength</span><output>${S.str[k]}%</output><input type="range" min="10" max="100" step="5" value="${S.str[k]}" aria-label="${esc(name)} strength">`,'sl str');l.querySelector('input').oninput=e=>{S.str[k]=+e.target.value;l.querySelector('output').textContent=S.str[k]+'%';save();if(R.map){R.map.triggerRepaint();if(SATS.includes(k))satellites()}};return l};
+const strength=(k,name)=>{const l=el('label',`<span class="note">Strength</span><output>${S.str[k]}%</output><input type="range" min="10" max="100" step="5" value="${S.str[k]}" aria-label="${esc(name)} strength">`,'sl str');l.querySelector('input').oninput=e=>{S.str[k]=+e.target.value;l.querySelector('output').textContent=S.str[k]+'%';save();if(R.map){R.map.triggerRepaint();if(k=='land')satellites()}};return l};
 function layerRows(box,keys,info,changed){box.textContent='';for(const k of keys){const[n,d]=info(k),r=el('div',null,'lay');r.append(opt('checkbox','',n,d,on(k),v=>{S.on[k]=v;save();changed();buildLayers();legend();head()}));const z=strength(k,n);if(!on(k)){z.classList.add('off');z.querySelector('input').disabled=true}r.append(z);box.append(r)}}
 const minWord=v=>v<=0?'Nothing':v<10?'Faint specks':v<20?'Very light rain':v<30?'Most light rain':'All light rain';
 function buildLayers(){const act=document.activeElement,keepAt=$('#dlay').scrollTop;layerRows($('#prods'),['mrms','comp','n0b','n0s','eet','hrrr'],k=>[PRODS[k].name,PRODS[k].desc],()=>{sitesDraw();loadRadar()});layerRows($('#sats'),SATS,k=>SATDEF[k],satellites);
  $('#sitebox').hidden=!on('n0b')&&!on('n0s');const s=$('#site');s.innerHTML='<option value="auto">Nearest to me</option>'+R.sites.filter(x=>x.type!='COMPOSITE').map(x=>[x,home?dist(home,x):0]).sort((a,b)=>a[1]-b[1]).map(([x,d])=>`<option value="${esc(x.id)}">${esc(x.name)} (${esc(x.id)})${home?', '+mi(d):''}</option>`).join('');s.value=S.site;s.onchange=()=>{S.site=s.value;save();sitesDraw();loadRadar(true);head()};
- seg($('#lens'),[[30,'30 min'],[60,'1 hr'],[120,'2 hr'],[180,'3 hr']],()=>S.len,v=>{S.len=v;loadRadar()});$('#futbox').hidden=!on('hrrr');seg($('#flens'),[[.5,'30 min'],[1,'60 min'],[1.5,'90 min']],()=>S.flen,v=>{S.flen=v;loadRadar()});
+ seg($('#lens'),[[30,'30 min'],[60,'1 hr'],[120,'2 hr'],[180,'3 hr']],()=>S.len,v=>{S.len=v;loadRadar();satellites()});$('#futbox').hidden=!on('hrrr');seg($('#flens'),[[.5,'30 min'],[1,'60 min'],[1.5,'90 min']],()=>S.flen,v=>{S.flen=v;loadRadar()});
  const M=$('#motion');M.textContent='';M.append(opt('checkbox','','Smooth motion','Fills in the movement between radar pictures.',S.smooth,v=>{S.smooth=v;save();R.map.triggerRepaint()}),opt('checkbox','','Keep going 30 minutes ahead','Slides the last picture along its path, so the storm keeps its shape. Off by default.',S.ahead,v=>{S.ahead=v;save();retime()}));
  const O=$('#ovs');O.textContent='';for(const k in OVS)if(!DEMO||k!='county')O.append(opt('checkbox','',...OVS[k],S.ov[k],v=>{S.ov[k]=v;save();overlays()}));
  seg($('#pals'),Object.entries(PALS).map(([k,v])=>[k,v[0]]),()=>S.pal,v=>{S.pal=v;R.palDirty=true;legend();R.map.triggerRepaint()});
@@ -860,7 +925,7 @@ function refreshAll(){fetchedAt=Date.now();nextAt=fetchedAt+S.every*6e4;loadRada
 async function refreshRadar(){for(const k in R.L){const l=R.L[k];if(l.pend||!l.set)continue;if(l.set.low){loadLayer(k,true);continue}const g=l.gen;R.checks=(R.checks||0)+1;progress();plan(k).then(f=>{if(g==l.gen&&f[f.length-1].t!=l.set.last)loadLayer(k,true);else if(!l.set.P.rgb)precip(l.set)}).catch(retrySoon).finally(()=>{R.checks--;progress()})}}
 const due=()=>{if(!document.hidden&&Date.now()>=nextAt)refreshAll()};setInterval(due,15e3);document.addEventListener('visibilitychange',due);
 
-const VERSION='2.2, December 26, 2026';$('#ver').textContent=VERSION;
+const VERSION='2.3, December 26, 2026';$('#ver').textContent=VERSION;
 $('#reload').onclick=()=>location.reload();if(DEMO)$('#reload').hidden=true;
 if('serviceWorker'in navigator&&isSecureContext&&!DEMO)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 </script></body></html>

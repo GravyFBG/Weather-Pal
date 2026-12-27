@@ -26,7 +26,7 @@ Repo → **Settings** → **Pages** → Source: **Deploy from a branch** → Bra
 ## Using the radar
 - **Layers** has a checkbox for each layer and a strength slider beside it. Check as many as you want.
   - **Radar:** rain and snow, an unfiltered version, the closest station up close, storm winds, storm height, and future radar (30, 60 or 90 minutes ahead).
-  - **Satellite:** photos of the land, and clouds.
+  - **Satellite:** photos of the land, and clouds that move with the radar.
   - **Also on the map:** warnings, storm cells, storm reports, radar stations, range rings and county lines.
 - A small **Loading radar** or **Updating radar** badge shows while new pictures come in. A rough version plays first, then it sharpens. You can keep using the map.
 - **Storm winds** only shows where rain or snow is falling, so a quiet day shows nothing. The big yellow dot is the radar station it comes from.
@@ -47,17 +47,17 @@ The graph at the top of the forecast shows how hard rain, snow or ice may fall o
 ## What's real and what's a guess
 - Radar pictures arrive every few minutes. The movement between them is estimated so it plays smoothly.
 - Rain, snow and ice colors are a best guess from temperature.
-- Clouds are really where the map shows them, but the satellite picture is coarse. The soft, wispy edges are drawn by the app.
+- Clouds move between real satellite pictures, one every 10 minutes. The newest is usually 20 to 40 minutes old; after that, the clouds are a guess that keeps drifting the same way. The soft, wispy edges are drawn by the app. Snow on the ground can look like cloud.
 - Future radar and the rain graph are forecasts. They can be wrong.
 - **For warnings and safety decisions, rely on the National Weather Service.**
 
 ## Where the data comes from
 | What | Source |
 |---|---|
-| Radar, warnings on the map, storm cells and reports, nighttime clouds | NOAA / National Weather Service, through the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) |
+| Radar, warnings on the map, storm cells and reports | NOAA / National Weather Service, through the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) |
 | Forecast, temperatures for rain/snow colors, city search | [Open-Meteo](https://open-meteo.com/) (CC BY 4.0) |
 | Alerts for your location, city name | [National Weather Service](https://www.weather.gov/) |
-| Clouds | NOAA GOES: by day from CIRA through NASA GIBS, at night infrared through the Iowa Environmental Mesonet |
+| Clouds | NOAA GOES satellites, processed by CIRA, from the [NOAA NESDIS map server](https://satellitemaps.nesdis.noaa.gov/arcgis/rest/services). If it is down, one still picture from NASA GIBS by day or the Iowa Environmental Mesonet at night |
 | Land photos, zoomed out | [Sentinel-2 cloudless](https://s2maps.eu) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2016 & 2017), CC BY 4.0 |
 | Land photos, up close | USDA and USGS, The National Map |
 | Roads and labels | [OpenFreeMap](https://openfreemap.org/), © OpenMapTiles, data from OpenStreetMap |
