@@ -26,7 +26,7 @@ Repo → **Settings** → **Pages** → Source: **Deploy from a branch** → Bra
 ## Using the radar
 - **Layers** has a checkbox for each layer and a strength slider beside it. Check as many as you want.
   - **Radar:** rain and snow, an unfiltered version, the closest station up close, storm winds, storm height, and future radar (30, 60 or 90 minutes ahead).
-  - **Satellite:** photos of the land, real-color clouds, infrared clouds and water vapor.
+  - **Satellite:** photos of the land, clouds, infrared clouds and water vapor.
   - **Also on the map:** warnings, storm cells, storm reports, radar stations, range rings and county lines.
 - A small **Loading radar** or **Updating radar** badge shows while new pictures come in. A rough version plays first, then it sharpens. You can keep using the map.
 - **Storm winds** only shows where rain or snow is falling, so a quiet day shows nothing. The big yellow dot is the radar station it comes from.
@@ -56,8 +56,9 @@ The graph at the top of the forecast shows how hard rain, snow or ice may fall o
 | Radar, warnings on the map, storm cells and reports, infrared and water vapor clouds | NOAA / National Weather Service, through the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) |
 | Forecast, temperatures for rain/snow colors, city search | [Open-Meteo](https://open-meteo.com/) (CC BY 4.0) |
 | Alerts for your location, city name | [National Weather Service](https://www.weather.gov/) |
-| Real-color clouds | CIRA/NOAA, through NASA GIBS |
-| Land photos | USDA and USGS, The National Map |
+| Clouds | NOAA GOES: by day from CIRA through NASA GIBS, at night infrared through the Iowa Environmental Mesonet |
+| Land photos, zoomed out | [Sentinel-2 cloudless](https://s2maps.eu) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2016 & 2017), CC BY 4.0 |
+| Land photos, up close | USDA and USGS, The National Map |
 | Roads and labels | [OpenFreeMap](https://openfreemap.org/), © OpenMapTiles, data from OpenStreetMap |
 | Map software | MapLibre GL JS |
 

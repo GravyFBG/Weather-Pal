@@ -170,7 +170,7 @@ body[data-look=cute] #bkey{--c:var(--yel)}
  <section><h2>Units</h2><div class="seg" id="units"></div></section>
  <section><h2>App version</h2><div class="rf"><span id="ver"></span><button id="reload">Get the latest version</button></div></section>
  <section><h2>Preview a scene</h2><select id="pv" aria-label="Preview a scene"></select></section>
- <p class="note">Radar: NOAA/NWS via Iowa Environmental Mesonet. Forecast: <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo.com</a> (CC BY 4.0). Alerts: National Weather Service. Map labels: OpenFreeMap, OpenStreetMap. Land photos: USDA and USGS The National Map. Clouds: CIRA/NOAA and NASA GIBS. Rain, snow and ice colors are a best guess from temperature. Motion between scans and all projections are estimates. For warnings and safety decisions, rely on the National Weather Service.</p>
+ <p class="note">Radar: NOAA/NWS via Iowa Environmental Mesonet. Forecast: <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo.com</a> (CC BY 4.0). Alerts: National Weather Service. Map labels: OpenFreeMap, OpenStreetMap. Land photos: <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017), USDA and USGS The National Map. Clouds: NOAA, CIRA and NASA GIBS. Rain, snow and ice colors are a best guess from temperature. Motion between scans and all projections are estimates. For warnings and safety decisions, rely on the National Weather Service.</p>
 </div></dialog>
 <script>// Never draw more than 60 times a second, even on 90, 120 and 144 Hz screens. Covers the map library too.
 (()=>{const raf=window.requestAnimationFrame.bind(window),GAP=1000/60;let q=new Map,id=0,due=0,on=false;
@@ -545,6 +545,21 @@ function legend(){const L=$('#legend');L.textContent='';const row=(name,words,px
  if(on('n0s'))row('Wind',['Toward station','Away'],grad(VEL));if(on('eet'))row('Height',['Low','Medium','Tall','Very tall'],grad(TOP))}
 function stepTo(d){R.play=false;playIcon();if(!D)return;const T=new Set,P=prim()||(sets().find(([,s])=>!s.P.future)||[])[1],f=on('hrrr')&&R.L.hrrr&&R.L.hrrr.set;if(P)P.frames.forEach(q=>T.add(q.t));if(D.b>D.n)for(let i=10;i<=PROJ;i+=10)T.add(D.n+i*6e4);if(f)f.frames.forEach(q=>(q.t>D.b||!D.cut)&&q.t<=D.c&&T.add(q.t));const A=[...T].sort((a,b)=>a-b);R.hold=0;R.t=d>0?A.find(t=>t>R.t+1e3)??A[0]:A.reverse().find(t=>t<R.t-1e3)??A[0];R.p=toP(R.t);R.map.triggerRepaint()}
 
+// ---------- clouds ----------
+// Plain white clouds with everything else see-through, so the land photo stays sharp underneath.
+// By day they come from NASA's GOES picture (finer detail). After dark that one glows with city lights, so infrared takes over.
+function sunHeight(lon,lat,t=Date.now()){const d=t/864e5+2440587.5-2451545,g=(357.529+.98560028*d)*Math.PI/180,q=280.459+.98564736*d,L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*Math.PI/180,e=.40909,dec=Math.asin(Math.sin(e)*Math.sin(L)),ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),h=((280.46062+360.98564736*d+lon)*Math.PI/180)-ra,p=lat*Math.PI/180;return Math.asin(Math.sin(p)*Math.sin(dec)+Math.cos(p)*Math.cos(dec)*Math.cos(h))*180/Math.PI}
+function whiten(px,day){const out=new Uint8ClampedArray(px.length),lo=day?80:180,hi=day?220:246;
+ for(let j=0;j<px.length;j+=4){if(px[j+3]<9)continue;const mn=Math.min(px[j],px[j+1],px[j+2]),mx=Math.max(px[j],px[j+1],px[j+2]);
+  // infrared turns colorful where cloud tops are coldest, which means thick cloud
+  const x=!day&&mx-mn>40?1:clamp((mn-lo)/(hi-lo),0,1);out[j+3]=240*x*x*(3-2*x)}
+ for(let j=0;j<out.length;j+=4){const g=222+33*out[j+3]/240;out[j]=out[j+1]=out[j+2]=g}return out}
+async function cloudTile({url},abort){const[,side,day,stamp,z,y,x]=url.match(/^clouds:\/\/(\w+)\/(\d)\/(\d+)\/(\d+)\/(\d+)\/(\d+)/),r=await fetch(+day?`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GOES-${side}_ABI_GeoColor/default/default/GoogleMapsCompatible_Level7/${z}/${y}/${x}.png`:`${TILE}goes_${side.toLowerCase()}_conus_ch13/${z}/${x}/${y}.png?_=${stamp}`,{signal:abort.signal});if(!r.ok)throw Error('clouds '+r.status);
+ const b=await createImageBitmap(await r.blob()),c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(b,0,0,256,256);b.close();const I=g.getImageData(0,0,256,256);I.data.set(whiten(I.data,+day));g.putImageData(I,0,0);
+ // drawn at double size with smooth scaling, so the edges look soft instead of blocky
+ const d=document.createElement('canvas');d.width=d.height=512;const h=d.getContext('2d');h.imageSmoothingQuality='high';h.drawImage(c,0,0,512,512);return{data:await createImageBitmap(d)}}
+if(window.maplibregl)maplibregl.addProtocol('clouds',cloudTile);
+
 const EMPTY={type:'FeatureCollection',features:[]};
 const WC={TO:'#ff2a2a',SV:'#ffb020',FF:'#2fe06a',MA:'#ff9d5c',FA:'#38b26f',FL:'#38b26f',SQ:'#c77dff',DS:'#d9b27c'};
 // white labels with a black outline, so they read over photos and rain
@@ -565,7 +580,9 @@ function initMap(){
    // the built-in outline is simplified, so real borders take over once zoomed in
    ...(DEMO?[]:[{id:'bound',type:'line',source:'osm','source-layer':'boundary',minzoom:5,filter:['all',['<=',['get','admin_level'],4],['!=',['get','maritime'],1]],layout:{'line-join':'round'},paint:{'line-color':'#8d9cd0','line-width':['interpolate',['linear'],['zoom'],5,1,10,2.2]}}]),...LABELS].filter(l=>!DEMO||l.source!='osm'&&l.id!='county')}});
  m.touchZoomRotate.disableRotation();m.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'Radar: <a href="https://mesonet.agron.iastate.edu/">IEM</a> / NOAA NWS'}));
- m.on('error',e=>console.warn('map',e.error&&e.error.message));
+ m.on('error',e=>{console.warn('map',e.error&&e.error.message);
+  // if the seamless photo keeps failing, fall back to the USGS one at every zoom
+  if(e.sourceId=='sat-land0'&&!DEMO&&!R.noS2&&(R.s2bad=(R.s2bad||0)+1)>5){R.noS2=true;R.sat.land='';for(const id of['sat-land0','sat-land2'])if(m.getLayer(id)){m.removeLayer(id);m.removeSource(id)}satellites()}});
  m.on('style.load',()=>{if(!DEMO)shield(m);m.addLayer(radarLayer,DEMO?undefined:LABELS[0].id);for(const s of['rings','warn','tracks','cells','reports','sites','me'])m.addSource(s,{type:'geojson',data:EMPTY});
   const L=(id,type,source,paint,filter)=>m.addLayer({id,type,source,paint,...(filter?{filter}:{})});
   L('rings','line','rings',{'line-color':'#7f8fb8','line-width':1,'line-dasharray':[3,3],'line-opacity':.7});
@@ -582,21 +599,24 @@ function initMap(){
  let deb;m.on('moveend',()=>{clearTimeout(deb);deb=setTimeout(()=>{loadRadar();satellites()},350)});
  m.on('click',tap)}
 // ---------- satellite ----------
-const SATDEF={land:['Satellite photo','Real pictures of the ground. Pinch in to see streets, houses and fields.'],geo:['Real-color clouds','Like a photo from space by day. Switches itself to a night view after dark.'],ir:['Infrared clouds','Works day and night. Bright colors are the tallest, coldest storm clouds.'],wv:['Water vapor','Moist air in white and blue, dry air in yellow, high in the sky.']};
+const SATDEF={land:['Satellite photo','Real pictures of the ground. Pinch in to see streets, houses and fields.'],geo:['Clouds','White clouds over the map. Sharpest by day. After dark it uses infrared, which can miss fog and low clouds.'],ir:['Infrared clouds','Works day and night. Bright colors are the tallest, coldest storm clouds.'],wv:['Water vapor','Moist air in white and blue, dry air in yellow, high in the sky.']};
+// Zoomed out: one seamless photo of the whole country, ocean included. Up close: sharper USGS aerial photos.
+const S2='https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg',S2BY='Land: <a href="https://s2maps.eu">Sentinel-2 cloudless</a> by <a href="https://eox.at">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2016 &amp; 2017), USDA, USGS';
 const USGS='https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}',ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 // Close-up photos come from Esri. Its free use needs a free ArcGIS developer account and no income from the app.
 // False uses only the public-domain USGS photos, which get soft at street level. If you set it to true, credit Esri in Settings too.
 const CLOSEUPS=false;
 // each switch can own several map layers: [id, starting zoom, source]
+const isDay=()=>{const c=R.map.getCenter();return sunHeight(c.lng,c.lat)>8};
 function satParts(k,west){const z=R.map.getZoom(),r=(t,max,a)=>({type:'raster',tiles:[t],tileSize:256,maxzoom:max,attribution:a});
- if(k=='land')return DEMO?LAND.map((l,i)=>['sat-land'+i,l[1],()=>demoLand(i,'sat-land'+i)]).filter(p=>z>=p[1]-.7||R.map.getSource(p[0])):[['sat-land0',0,()=>r(USGS,16,'Land: USDA, USGS The National Map')],...(CLOSEUPS?[['sat-land1',14.5,()=>r(ESRI,19,'Close-ups: Esri, Vantor, Earthstar Geographics, GIS User Community')]]:[])];
+ if(k=='land')return DEMO?LAND.map((l,i)=>['sat-land'+i,l[1],()=>demoLand(i,'sat-land'+i)]).filter(p=>z>=p[1]-.7||R.map.getSource(p[0])):[...(R.noS2?[]:[['sat-land0',0,()=>r(S2,13,S2BY)]]),['sat-land2',R.noS2?0:11,()=>r(USGS,16,'USGS The National Map')],...(CLOSEUPS?[['sat-land1',14.5,()=>r(ESRI,19,'Close-ups: Esri, Vantor, Earthstar Geographics, GIS User Community')]]:[])];
  if(DEMO)return[['sat-'+k,0,()=>demoSat(k,'sat-'+k)]];
- return[['sat-'+k,0,()=>k=='geo'?r(`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GOES-${west?'West':'East'}_ABI_GeoColor/default/default/GoogleMapsCompatible_Level7/{z}/{y}/{x}.png`,7,'Clouds: CIRA/NOAA, NASA GIBS'):r(`${TILE}goes_${west?'west':'east'}_conus_ch${k=='ir'?13:'09'}/{z}/{x}/{y}.png?_=${fetchedAt/6e5|0}`,8,'Clouds: NOAA GOES')]]}
+ return[['sat-'+k,0,()=>k=='geo'?r(`clouds://${west?'West':'East'}/${isDay()?1:0}/${fetchedAt/6e5|0}/{z}/{y}/{x}`,7,'Clouds: NOAA GOES, CIRA, NASA GIBS'):r(`${TILE}goes_${west?'west':'east'}_conus_ch${k=='ir'?13:'09'}/{z}/{x}/{y}.png?_=${fetchedAt/6e5|0}`,8,'Clouds: NOAA GOES')]]}
 function satellites(){const m=R.map;if(!R.ready)return;const west=m.getCenter().lng<-109,have=()=>m.getStyle().layers.map(l=>l.id);R.sat=R.sat||{};
- for(const k of SATS){const key=!on(k)?'':k=='land'?'land':DEMO?'demo'+(home?home.lat:''):k=='geo'?'geo'+west:k+west+(fetchedAt/6e5|0),pre='sat-'+k;
+ for(const k of SATS){const key=!on(k)?'':k=='land'?'land':DEMO?'demo'+(home?home.lat:''):k+west+(k=='geo'&&isDay())+(fetchedAt/6e5|0),pre='sat-'+k;
   if(R.sat[k]!==key){for(const id of have())if(id.startsWith(pre)){m.removeLayer(id);m.removeSource(id)}R.sat[k]=key}if(!key)continue;
   const L=have(),up=L.find(id=>SATS.slice(SATS.indexOf(k)+1).some(q=>id.startsWith('sat-'+q)))||(L.includes('county')?'county':'states');
-  for(const[id,min,src]of satParts(k,west)){if(!m.getSource(id)){m.addSource(id,src());m.addLayer({id,type:'raster',source:id,...(min?{minzoom:min}:{}),paint:{'raster-opacity':1,'raster-fade-duration':250}},up)}m.setPaintProperty(id,'raster-opacity',S.str[k]/100)}}}
+  for(const[id,min,src]of satParts(k,west)){if(!m.getSource(id)){m.addSource(id,src());m.addLayer({id,type:'raster',source:id,...(min?{minzoom:min}:{}),paint:{'raster-opacity':1,'raster-fade-duration':250,...(id=='sat-land0'&&!DEMO?{'raster-brightness-min':.06,'raster-saturation':.05,'raster-contrast':.08}:{})}},up)}m.setPaintProperty(id,'raster-opacity',id=='sat-land2'&&!R.noS2?['interpolate',['linear'],['zoom'],11,0,12.2,S.str[k]/100]:S.str[k]/100)}}}
 const fc=f=>({type:'FeatureCollection',features:f}),pt=(lon,lat,p={})=>({type:'Feature',properties:p,geometry:{type:'Point',coordinates:[lon,lat]}});
 const setSrc=(s,f)=>{const x=R.ready&&R.map.getSource(s);if(x)x.setData(fc(f))};
 function showHome(){if(!R.ready)return;setSrc('me',home?[pt(home.lon,home.lat)]:[]);sitesDraw()}
@@ -805,7 +825,7 @@ function refreshAll(){fetchedAt=Date.now();nextAt=fetchedAt+S.every*6e4;loadRada
 async function refreshRadar(){for(const k in R.L){const l=R.L[k];if(l.pend||!l.set)continue;if(l.set.low){loadLayer(k,true);continue}const g=l.gen;R.checks=(R.checks||0)+1;progress();plan(k).then(f=>{if(g==l.gen&&f[f.length-1].t!=l.set.last)loadLayer(k,true);else if(!l.set.P.rgb)precip(l.set)}).catch(retrySoon).finally(()=>{R.checks--;progress()})}}
 const due=()=>{if(!document.hidden&&Date.now()>=nextAt)refreshAll()};setInterval(due,15e3);document.addEventListener('visibilitychange',due);
 
-const VERSION='1.9, December 26, 2026';$('#ver').textContent=VERSION;
+const VERSION='2.0, December 26, 2026';$('#ver').textContent=VERSION;
 $('#reload').onclick=()=>location.reload();if(DEMO)$('#reload').hidden=true;
 if('serviceWorker'in navigator&&isSecureContext&&!DEMO)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 </script></body></html>
