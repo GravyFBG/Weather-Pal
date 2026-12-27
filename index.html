@@ -190,7 +190,8 @@ const store={get(k,d){try{const v=localStorage.getItem('wxpal.'+k);return v==nul
 const S=Object.assign({look:'pixel',every:5,units:'us',loc:'gps',saved:[],on:{mrms:true},str:{},flen:1.5,len:60,speed:1,smooth:true,ahead:false,pal:'classic',min:8,site:'auto',ov:{warn:true,cells:true,reports:false,sites:false,rings:false,county:false}},store.get('settings',{}));
 if(![.5,1,1.5].includes(S.flen))S.flen=1.5; // older versions saved 3 to 18 hours
 if(S.on.land===undefined)S.on.land=true;
-S.str={land:90,mrms:85,comp:85,n0b:90,n0s:65,eet:55,hrrr:85,geo:80,ir:60,wv:55,...S.str};
+delete S.on.ir;delete S.on.wv; // layers removed in 2.2
+S.str={land:90,mrms:85,comp:85,n0b:90,n0s:65,eet:55,hrrr:85,geo:80,...S.str};
 const save=()=>store.set('settings',S);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -274,9 +275,7 @@ function demoLand(i,id){const[f,,b]=LAND[i],W=[1800,2400,2400,1200,2400,2400][i]
 // cloud pictures for the demo are drawn from the recorded storm, not photographed
 function demoSat(k,id){dn=dn||dnoise();const N=360,R1=N*2;return{type:'canvas',animate:false,coordinates:[dll(-R1,-R1),dll(R1,-R1),dll(R1,R1),dll(-R1,R1)],canvas:later(cv(N,N),id,async c=>{const r=await rec(demoNow()),B=new Float32Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){let s=0;for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++)s+=rpx(r,HX+(i-N/2)*4+a*14+20,HY+(j-N/2)*4+b*14)>70?1:0;B[j*N+i]=s/49}
   const x=c.getContext('2d'),I=x.createImageData(N,N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const X=(i-N/2)*4,Y=(j-N/2)*4,o=(j*N+i)*4,d=rpx(r,HX+X,HY+Y)/2-32,n=dns(X*.9+50,Y*.9+400),f=dns(X*3.1,Y*3.1+80),band=clamp(B[j*N+i]*1.7,0,1),cl=clamp(Math.max(band*(.75+.5*n),(n-.5)*2.2)+(f-.5)*.35,0,1),t=clamp(cl*.55+clamp((d-15)/40,0,1)*.6,0,1);let q;
-   if(k=='geo'){const g=150+70*cl+40*(f-.5)-clamp((d-35)/30,0,1)*25;q=[g+14,g+16,g+20,255*clamp(cl*1.25-.1,0,.97)]}
-   else if(k=='ir'){q=t<.55?[t*380,t*380,t*390,120+t*230]:t<.68?[60,90,230,250]:t<.8?[40,200,120,250]:t<.9?[240,220,50,250]:[235,60,40,250]}
-   else{const v=clamp(band*.8+n*.45-.1,0,1);q=v<.35?[215-v*200,205-v*200,40+v*80,235]:v<.62?[45,60,170+(v-.35)*250,235]:[150+(v-.62)*270,165+(v-.62)*230,240,240]}
+   {const g=150+70*cl+40*(f-.5)-clamp((d-35)/30,0,1)*25;q=[g+14,g+16,g+20,255*clamp(cl*1.25-.1,0,.97)]}
    I.data.set(q,o)}x.putImageData(I,0,0)})}}
 function demoBadge(){document.body.classList.toggle('demo',DEMO)}
 document.addEventListener('securitypolicyviolation',e=>{if(!DEMO&&/mesonet|open-meteo/.test(e.blockedURI)){DEMO=true;demoBadge();if(R.map){R.map.remove();Object.assign(R,{map:null,ready:false,L:{},sat:{},trash:null,began:false,palDirty:true});R.sites=DSITES.map(([id,name,lat,lon])=>({id,name,lat,lon,type:'NEXRAD'}));home=null;locate();initMap()}else locate()}});
@@ -328,7 +327,7 @@ const PRODS={
  n0s:{name:'Storm winds',desc:'Green blows toward the station, red away. Bright red and green side by side can mean rotation. Only shows where rain or snow is falling.',max:9,rgb:'vel',site:1},
  eet:{name:'Storm height',desc:'How tall the clouds reach. Taller storms are usually stronger.',max:7,rgb:'top'},
  hrrr:{name:'Future radar',desc:'A computer forecast that plays after the real radar. It can be wrong.',ramp:RAMP_N0Q,max:6,future:1}};
-const SATS=['land','geo','ir','wv']; // drawn in this order, bottom to top
+const SATS=['land','geo']; // drawn in this order, bottom to top
 const ORDER=['hrrr','eet','comp','mrms','n0b','n0s'];
 const SNOW=[[-10,'2f5fc400'],[5,'2f5fc4'],[15,'3f8cf0'],[25,'7cc4ff'],[35,'c8ecff'],[45,'ffffff']],ICE=[[-10,'8a2f7a00'],[5,'8a2f7a'],[15,'c23f9e'],[25,'f060b8'],[35,'ff9bd2'],[50,'ffe6f4']];
 const PALS={classic:['Classic',[[-10,'7fae8800'],[5,'6fb57c'],[15,'45c765'],[22,'22b83a'],[30,'0f8f22'],[35,'0b7a1c'],[37,'f5ee2a'],[43,'e8b800'],[46,'ff8c1a'],[50,'ff3020'],[57,'c01010'],[64,'8f0a0a'],[72,'ffffff']]],
@@ -473,7 +472,7 @@ function wgStart(){const g=$('.rg');if(!g||!Wg.to){Wg.cur=null;return}wgSee.disc
 // q: strength per minute, or null with a short reason. No line is drawn without data, so a flat line always means dry.
 function rainGraph(q,k,title,say){const n=q?Math.min(30,q.length-1):0,sm=i=>{let a=0,c=0;for(let j=Math.max(0,i-1);j<=Math.min(q.length-1,i+1);j++){a+=height(q[j],k);c++}return a/c},Y=[];let p='';if(q)for(let i=0;i<=n;i++){Y.push(102-34*sm(i));p+=(i?'L':'M')+i*10+' '+Y[i].toFixed(1)}Wg.to=q?Y:null;
  const tk=[5,10,15,20,25].map(m=>`<path class="ax" d="M${m*10} 102v5"/>`).join('');
- return`<div class="rh"><h2>${title}</h2><span>Next 30 min, estimated</span></div><div class="rg ${k}" role="img" aria-label="${say}"><div class="yl"><span>Heavy</span><span>Moderate</span><span>Light</span></div><div class="pl"><svg viewBox="0 0 300 102" preserveAspectRatio="none"><path class="gl" d="M0 34H300"/><path class="gl" d="M0 68H300"/><path class="ax" d="M0 102H300"/>${tk}${q?`<path class="ar" d="${p}L${n*10} 102L0 102Z"/><path class="ln" d="${p}"/>`:''}</svg>${q?'':`<b>${say}</b>`}</div><div class="xl"><span style="left:0">Now</span><span style="left:33.33%">10 min</span><span style="left:66.67%">20 min</span><span style="left:100%">30 min</span></div></div>`}
+ return`<div class="rh"><h2>${title}</h2><span>Next 30 min</span></div><div class="rg ${k}" role="img" aria-label="${say}"><div class="yl"><span>Heavy</span><span>Moderate</span><span>Light</span></div><div class="pl"><svg viewBox="0 0 300 102" preserveAspectRatio="none"><path class="gl" d="M0 34H300"/><path class="gl" d="M0 68H300"/><path class="ax" d="M0 102H300"/>${tk}${q?`<path class="ar" d="${p}L${n*10} 102L0 102Z"/><path class="ln" d="${p}"/>`:''}</svg>${q?'':`<b>${say}</b>`}</div><div class="xl"><span style="left:0">Now</span><span style="left:33.33%">10</span><span style="left:66.67%">20</span><span style="left:100%">30 min</span></div></div>`}
 // slide the newest scan along its motion to estimate what falls at home, minute by minute
 function nowcast(){const box=$('#nowcast'),s=prim(),out=(q,k,title,say)=>{const h=rainGraph(q,k,title,say);if(box._h!==h){box._h=h;box.innerHTML=h;wgStart()}scene()},blank=say=>out(null,'rain','Rain and snow',say);R.overhead=null;
  const lay=['mrms','comp','n0b'].filter(on),wait=lay.some(k=>R.L[k]&&(R.L[k].ask||R.L[k].pend)&&!R.L[k].err);
@@ -547,18 +546,54 @@ function stepTo(d){R.play=false;playIcon();if(!D)return;const T=new Set,P=prim()
 
 // ---------- clouds ----------
 // Plain white clouds with everything else see-through, so the land photo stays sharp underneath.
-// By day they come from NASA's GOES picture (finer detail). After dark that one glows with city lights, so infrared takes over.
+// The satellite picture is coarse (about a mile per dot), so a small one is downloaded and the finish is made here:
+// smoothed as one piece, then given soft, wispy edges and a little shading. The wisps are invented; where clouds are is not.
+// By day it starts from NASA's GOES picture. After dark that one glows with city lights, so infrared takes over.
 function sunHeight(lon,lat,t=Date.now()){const d=t/864e5+2440587.5-2451545,g=(357.529+.98560028*d)*Math.PI/180,q=280.459+.98564736*d,L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*Math.PI/180,e=.40909,dec=Math.asin(Math.sin(e)*Math.sin(L)),ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),h=((280.46062+360.98564736*d+lon)*Math.PI/180)-ra,p=lat*Math.PI/180;return Math.asin(Math.sin(p)*Math.sin(dec)+Math.cos(p)*Math.cos(dec)*Math.cos(h))*180/Math.PI}
-function whiten(px,day){const out=new Uint8ClampedArray(px.length),lo=day?80:180,hi=day?220:246;
- for(let j=0;j<px.length;j+=4){if(px[j+3]<9)continue;const mn=Math.min(px[j],px[j+1],px[j+2]),mx=Math.max(px[j],px[j+1],px[j+2]);
+function thickness(px,day){const o=new Uint8Array(px.length/4),lo=day?80:180,hi=day?220:246;
+ for(let i=0,j=0;i<o.length;i++,j+=4){if(px[j+3]<9)continue;const mn=Math.min(px[j],px[j+1],px[j+2]),mx=Math.max(px[j],px[j+1],px[j+2]);
   // infrared turns colorful where cloud tops are coldest, which means thick cloud
-  const x=!day&&mx-mn>40?1:clamp((mn-lo)/(hi-lo),0,1);out[j+3]=240*x*x*(3-2*x)}
- for(let j=0;j<out.length;j+=4){const g=222+33*out[j+3]/240;out[j]=out[j+1]=out[j+2]=g}return out}
-async function cloudTile({url},abort){const[,side,day,stamp,z,y,x]=url.match(/^clouds:\/\/(\w+)\/(\d)\/(\d+)\/(\d+)\/(\d+)\/(\d+)/),r=await fetch(+day?`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GOES-${side}_ABI_GeoColor/default/default/GoogleMapsCompatible_Level7/${z}/${y}/${x}.png`:`${TILE}goes_${side.toLowerCase()}_conus_ch13/${z}/${x}/${y}.png?_=${stamp}`,{signal:abort.signal});if(!r.ok)throw Error('clouds '+r.status);
- const b=await createImageBitmap(await r.blob()),c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(b,0,0,256,256);b.close();const I=g.getImageData(0,0,256,256);I.data.set(whiten(I.data,+day));g.putImageData(I,0,0);
- // drawn at double size with smooth scaling, so the edges look soft instead of blocky
- const d=document.createElement('canvas');d.width=d.height=512;const h=d.getContext('2d');h.imageSmoothingQuality='high';h.drawImage(c,0,0,512,512);return{data:await createImageBitmap(d)}}
-if(window.maplibregl)maplibregl.addProtocol('clouds',cloudTile);
+  o[i]=255*(!day&&mx-mn>40?1:clamp((mn-lo)/(hi-lo),0,1))}return o}
+const CLOUD_FS=`#version 300 es
+precision highp float;precision highp int;in vec2 v;out vec4 o;uniform sampler2D T;uniform vec2 sz,org,ext;uniform float tex,wild;
+vec4 q(vec2 p){return texture(T,p);}
+float bic(vec2 p){vec2 c=p*sz-.5,k=fract(c);c-=k;vec2 k2=k*k,k3=k2*k,w0=(1.-k)*(1.-k)*(1.-k)/6.,w1=(4.-6.*k2+3.*k3)/6.,w2=(1.+3.*k+3.*k2-3.*k3)/6.,w3=k3/6.,g0=w0+w1,g1=w2+w3,h0=(c-1.+w1/g0+.5)/sz,h1=(c+1.+w3/g1+.5)/sz;
+ return (q(h0).r*g0.x+q(vec2(h1.x,h0.y)).r*g1.x)*g0.y+(q(vec2(h0.x,h1.y)).r*g0.x+q(h1).r*g1.x)*g1.y;}
+// the average of a small neighborhood, which hides the square dots of the original
+float soft(vec2 p){vec2 e=.8/sz;return bic(p)*.36+(bic(p+vec2(e.x,0))+bic(p-vec2(e.x,0))+bic(p+vec2(0,e.y))+bic(p-vec2(0,e.y)))*.16;}
+float h(uvec2 a){a=a*1664525u+1013904223u;a.x+=a.y*1664525u;a.y+=a.x*1664525u;a^=a>>16u;a.x+=a.y*1664525u;return float((a.x^(a.x>>16u))&65535u)/65535.;}
+float n(vec2 p){uvec2 i=uvec2(floor(p));vec2 f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+uvec2(1u,0u)),f.x),mix(h(i+uvec2(0u,1u)),h(i+uvec2(1u,1u)),f.x),f.y);}
+// waves of many sizes; sizes too small to see at this zoom are left out so nothing shimmers
+float fbm(vec2 w,float f,int k){float s=0.,a=.5,t=0.;for(int i=0;i<k;i++){float g=a*(1.-smoothstep(.2,.5,f*tex));s+=(n(w*f+float(i)*17.)-.5)*g;t+=a;a*=.55;f*=2.07;}return s/t;}
+void main(){vec2 w=org+v*ext,e=1./sz;
+ vec2 b=vec2(fbm(w,2600.,3),fbm(w+vec2(.31,.17),2600.,3))*(2.+3.*wild)*e;
+ float d=soft(v+b),l=soft(v+b-e*vec2(1.6,2.2)),m=fbm(w*vec2(1.,1.35),5200.,6),edge=4.*d*(1.-d);
+ float x=d+m*mix(.42*edge+.12*d,1.05*edge+.35*d,wild),a=smoothstep(mix(.05,.16,wild),mix(.97,.86,wild),x)*.9,s=clamp(.94+(d-l)*.6+m*.3,.72,1.);
+ o=vec4(vec3(s*.97,s*.985,s)*a,a);}`;
+const Cl={gen:0,key:'',box:null,tiles:new Map,cv:null};
+function cloudBake(a,W,H,tb,box,day){if(!Cl.gl){const c=Cl.gc=document.createElement('canvas'),g=Cl.gl=c.getContext('webgl2',{premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true});if(!g)throw Error('no WebGL for clouds');const sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(x));return x},p=Cl.p=g.createProgram();
+  g.attachShader(p,sh(g.VERTEX_SHADER,`#version 300 es
+in vec2 a;out vec2 v;uniform vec4 r;void main(){v=r.xy+a*r.zw;gl_Position=vec4(a.x*2.-1.,1.-a.y*2.,0.,1.);}`));g.attachShader(p,sh(g.FRAGMENT_SHADER,CLOUD_FS));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));
+  g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),g.STATIC_DRAW);const l=g.getAttribLocation(p,'a');g.enableVertexAttribArray(l);g.vertexAttribPointer(l,2,g.FLOAT,false,0,0);Cl.t=g.createTexture()}
+ const g=Cl.gl,C=Cl.cv,U=n=>g.getUniformLocation(Cl.p,n);if(Cl.gc.width!=C.width||Cl.gc.height!=C.height){Cl.gc.width=C.width;Cl.gc.height=C.height}g.viewport(0,0,C.width,C.height);g.bindTexture(g.TEXTURE_2D,Cl.t);g.pixelStorei(g.UNPACK_ALIGNMENT,1);g.texImage2D(g.TEXTURE_2D,0,g.R8,W,H,0,g.RED,g.UNSIGNED_BYTE,a);for(const[k,q]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,q);
+ g.useProgram(Cl.p);g.uniform4f(U('r'),(box[0]-tb[0])/tb[2],(box[1]-tb[1])/tb[3],box[2]/tb[2],box[3]/tb[3]);g.uniform2f(U('sz'),W,H);g.uniform2f(U('org'),tb[0],tb[1]);g.uniform2f(U('ext'),tb[2],tb[3]);g.uniform1f(U('tex'),box[2]/C.width);g.uniform1f(U('wild'),day?0:1);// the daytime picture has real detail of its own, so it needs less help
+ g.drawArrays(g.TRIANGLE_STRIP,0,4);
+ const x=C.getContext('2d');x.clearRect(0,0,C.width,C.height);x.drawImage(Cl.gc,0,0)}
+async function cloudGet(day,side,z,x,y){const k=[day,side,fetchedAt/6e5|0,z,x,y].join();if(Cl.tiles.has(k))return Cl.tiles.get(k);
+ const p=(async()=>{const r=await fetch(day?`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GOES-${side}_ABI_GeoColor/default/default/GoogleMapsCompatible_Level7/${z}/${y}/${x}.png`:`${TILE}goes_${side.toLowerCase()}_conus_ch13/${z}/${x}/${y}.png?_=${fetchedAt/6e5|0}`);if(!r.ok)throw Error('clouds '+r.status);const b=await createImageBitmap(await r.blob()),c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(b,0,0,256,256);b.close();return thickness(g.getImageData(0,0,256,256).data,day)})();
+ Cl.tiles.set(k,p);p.catch(()=>Cl.tiles.delete(k));while(Cl.tiles.size>48)Cl.tiles.delete(Cl.tiles.keys().next().value);return p}
+const cloudCorners=b=>[unmerc(b[0],b[1]),unmerc(b[0]+b[2],b[1]),unmerc(b[0]+b[2],b[1]+b[3]),unmerc(b[0],b[1]+b[3])];
+function cloudView(){const b=R.map.getBounds(),[x0,y0]=merc(b.getWest(),Math.min(80,b.getNorth())),[x1,y1]=merc(b.getEast(),Math.max(-80,b.getSouth()));return[x0,y0,x1,y1]}
+function cloudSource(){if(!Cl.cv){Cl.cv=document.createElement('canvas');Cl.cv.width=Cl.cv.height=4}const[x0,y0,x1,y1]=cloudView();Cl.key='';return{type:'canvas',canvas:Cl.cv,animate:false,coordinates:cloudCorners(Cl.box||[x0,y0,x1-x0,y1-y0]),attribution:'Clouds: NOAA GOES, CIRA, NASA GIBS'}}
+async function cloudUpdate(west){const v=cloudView(),zoom=R.map.getZoom(),day=isDay(),side=west?'West':'East',key=[day,side,fetchedAt/6e5|0].join(),b=Cl.box;
+ if(Cl.key==key&&b&&v[0]>=b[0]&&v[1]>=b[1]&&v[2]<=b[0]+b[2]&&v[3]<=b[1]+b[3]&&Math.abs(zoom-Cl.zoom)<.8)return;const g=++Cl.gen;
+ // a bit more than the screen shows, so small moves need nothing new
+ const px=(v[2]-v[0])*.22,py=(v[3]-v[1])*.22,box=[Math.max(0,v[0]-px),Math.max(0,v[1]-py)];box[2]=Math.min(1,v[2]+px)-box[0];box[3]=Math.min(1,v[3]+py)-box[1];
+ const z=clamp(Math.round(zoom)-1,3,6),N=2**z,X=Math.floor(box[0]*N),Y=Math.floor(box[1]*N),nx=Math.min(N-1,Math.floor((box[0]+box[2])*N))-X+1,ny=Math.min(N-1,Math.floor((box[1]+box[3])*N))-Y+1,W=nx*256,H=ny*256,a=new Uint8Array(W*H);let ok=0;
+ await Promise.all(Array.from({length:nx*ny},async(_,i)=>{const x=i%nx,y=i/nx|0;try{const d=await cloudGet(day,side,z,X+x,Y+y);ok++;for(let j=0;j<256;j++)a.set(d.subarray(j*256,(j+1)*256),(y*256+j)*W+x*256)}catch(e){console.warn('clouds',e.message)}}));
+ const s=R.map&&R.map.getSource('sat-geo');if(g!=Cl.gen||!s)return;if(!ok){retrySoon();return}
+ const big=1536/Math.max(box[2],box[3]),w=Math.round(box[2]*big),h=Math.round(box[3]*big);if(Cl.cv.width!=w||Cl.cv.height!=h){Cl.cv.width=w;Cl.cv.height=h}
+ cloudBake(a,W,H,[X/N,Y/N,nx/N,ny/N],box,day);Object.assign(Cl,{key,box,zoom});s.setCoordinates(cloudCorners(box));s.play();clearTimeout(Cl.stop);Cl.stop=setTimeout(()=>s.pause(),400)}
 
 const EMPTY={type:'FeatureCollection',features:[]};
 const WC={TO:'#ff2a2a',SV:'#ffb020',FF:'#2fe06a',MA:'#ff9d5c',FA:'#38b26f',FL:'#38b26f',SQ:'#c77dff',DS:'#d9b27c'};
@@ -579,7 +614,7 @@ function initMap(){
   layers:[{id:'bg',type:'background',paint:{'background-color':'#0a0d16'}},{id:'water',type:'fill',source:'osm','source-layer':'water',paint:{'fill-color':'#141d33'}},{id:'roads',type:'line',source:'osm','source-layer':'transportation',minzoom:6,filter:['in',['get','class'],['literal',['motorway','trunk','primary','secondary','tertiary','minor']]],paint:{'line-color':'#38435f','line-width':['interpolate',['linear'],['zoom'],6,.4,12,1.4,16,6]}},{id:'county',type:'raster',source:'county',layout:{visibility:'none'},paint:{'raster-opacity':.5}},{id:'states',type:'line',source:'states',maxzoom:DEMO?10:5,paint:{'line-color':'#5b6890','line-width':['interpolate',['linear'],['zoom'],3,.8,8,1.6]}},
    // the built-in outline is simplified, so real borders take over once zoomed in
    ...(DEMO?[]:[{id:'bound',type:'line',source:'osm','source-layer':'boundary',minzoom:5,filter:['all',['<=',['get','admin_level'],4],['!=',['get','maritime'],1]],layout:{'line-join':'round'},paint:{'line-color':'#8d9cd0','line-width':['interpolate',['linear'],['zoom'],5,1,10,2.2]}}]),...LABELS].filter(l=>!DEMO||l.source!='osm'&&l.id!='county')}});
- m.touchZoomRotate.disableRotation();m.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'Radar: <a href="https://mesonet.agron.iastate.edu/">IEM</a> / NOAA NWS'}));
+ m.touchZoomRotate.disableRotation();m.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'Radar: <a href="https://mesonet.agron.iastate.edu/">IEM</a> / NOAA NWS | Clouds: NOAA GOES, CIRA, NASA GIBS'}));
  m.on('error',e=>{console.warn('map',e.error&&e.error.message);
   // if the seamless photo keeps failing, fall back to the USGS one at every zoom
   if(e.sourceId=='sat-land0'&&!DEMO&&!R.noS2&&(R.s2bad=(R.s2bad||0)+1)>5){R.noS2=true;R.sat.land='';for(const id of['sat-land0','sat-land2'])if(m.getLayer(id)){m.removeLayer(id);m.removeSource(id)}satellites()}});
@@ -599,7 +634,7 @@ function initMap(){
  let deb;m.on('moveend',()=>{clearTimeout(deb);deb=setTimeout(()=>{loadRadar();satellites()},350)});
  m.on('click',tap)}
 // ---------- satellite ----------
-const SATDEF={land:['Satellite photo','Real pictures of the ground. Pinch in to see streets, houses and fields.'],geo:['Clouds','White clouds over the map. Sharpest by day. After dark it uses infrared, which can miss fog and low clouds.'],ir:['Infrared clouds','Works day and night. Bright colors are the tallest, coldest storm clouds.'],wv:['Water vapor','Moist air in white and blue, dry air in yellow, high in the sky.']};
+const SATDEF={land:['Satellite photo','Real pictures of the ground. Pinch in to see streets, houses and fields.'],geo:['Clouds','White clouds over the map, smoothed so they look soft. After dark it uses infrared, which can miss fog and low clouds.']};
 // Zoomed out: one seamless photo of the whole country, ocean included. Up close: sharper USGS aerial photos.
 const S2='https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg',S2BY='Land: <a href="https://s2maps.eu">Sentinel-2 cloudless</a> by <a href="https://eox.at">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2016 &amp; 2017), USDA, USGS';
 const USGS='https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}',ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
@@ -608,15 +643,15 @@ const USGS='https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly
 const CLOSEUPS=false;
 // each switch can own several map layers: [id, starting zoom, source]
 const isDay=()=>{const c=R.map.getCenter();return sunHeight(c.lng,c.lat)>8};
-function satParts(k,west){const z=R.map.getZoom(),r=(t,max,a)=>({type:'raster',tiles:[t],tileSize:256,maxzoom:max,attribution:a});
+function satParts(k){const z=R.map.getZoom(),r=(t,max,a)=>({type:'raster',tiles:[t],tileSize:256,maxzoom:max,attribution:a});
  if(k=='land')return DEMO?LAND.map((l,i)=>['sat-land'+i,l[1],()=>demoLand(i,'sat-land'+i)]).filter(p=>z>=p[1]-.7||R.map.getSource(p[0])):[...(R.noS2?[]:[['sat-land0',0,()=>r(S2,13,S2BY)]]),['sat-land2',R.noS2?0:11,()=>r(USGS,16,'USGS The National Map')],...(CLOSEUPS?[['sat-land1',14.5,()=>r(ESRI,19,'Close-ups: Esri, Vantor, Earthstar Geographics, GIS User Community')]]:[])];
  if(DEMO)return[['sat-'+k,0,()=>demoSat(k,'sat-'+k)]];
- return[['sat-'+k,0,()=>k=='geo'?r(`clouds://${west?'West':'East'}/${isDay()?1:0}/${fetchedAt/6e5|0}/{z}/{y}/{x}`,7,'Clouds: NOAA GOES, CIRA, NASA GIBS'):r(`${TILE}goes_${west?'west':'east'}_conus_ch${k=='ir'?13:'09'}/{z}/{x}/{y}.png?_=${fetchedAt/6e5|0}`,8,'Clouds: NOAA GOES')]]}
+ return[['sat-'+k,0,cloudSource]]}
 function satellites(){const m=R.map;if(!R.ready)return;const west=m.getCenter().lng<-109,have=()=>m.getStyle().layers.map(l=>l.id);R.sat=R.sat||{};
- for(const k of SATS){const key=!on(k)?'':k=='land'?'land':DEMO?'demo'+(home?home.lat:''):k+west+(k=='geo'&&isDay())+(fetchedAt/6e5|0),pre='sat-'+k;
+ for(const k of SATS){const key=!on(k)?'':k=='land'?'land':DEMO?'demo'+(home?home.lat:''):k,pre='sat-'+k;
   if(R.sat[k]!==key){for(const id of have())if(id.startsWith(pre)){m.removeLayer(id);m.removeSource(id)}R.sat[k]=key}if(!key)continue;
   const L=have(),up=L.find(id=>SATS.slice(SATS.indexOf(k)+1).some(q=>id.startsWith('sat-'+q)))||(L.includes('county')?'county':'states');
-  for(const[id,min,src]of satParts(k,west)){if(!m.getSource(id)){m.addSource(id,src());m.addLayer({id,type:'raster',source:id,...(min?{minzoom:min}:{}),paint:{'raster-opacity':1,'raster-fade-duration':250,...(id=='sat-land0'&&!DEMO?{'raster-brightness-min':.06,'raster-saturation':.05,'raster-contrast':.08}:{})}},up)}m.setPaintProperty(id,'raster-opacity',id=='sat-land2'&&!R.noS2?['interpolate',['linear'],['zoom'],11,0,12.2,S.str[k]/100]:S.str[k]/100)}}}
+  for(const[id,min,src]of satParts(k)){if(!m.getSource(id)){m.addSource(id,src());m.addLayer({id,type:'raster',source:id,...(min?{minzoom:min}:{}),paint:{'raster-opacity':1,'raster-fade-duration':250,...(id=='sat-land0'&&!DEMO?{'raster-brightness-min':.06,'raster-saturation':.05,'raster-contrast':.08}:{})}},up)}m.setPaintProperty(id,'raster-opacity',id=='sat-land2'&&!R.noS2?['interpolate',['linear'],['zoom'],11,0,12.2,S.str[k]/100]:S.str[k]/100)}if(k=='geo'&&!DEMO)cloudUpdate(west).catch(e=>console.warn('clouds',e))}}
 const fc=f=>({type:'FeatureCollection',features:f}),pt=(lon,lat,p={})=>({type:'Feature',properties:p,geometry:{type:'Point',coordinates:[lon,lat]}});
 const setSrc=(s,f)=>{const x=R.ready&&R.map.getSource(s);if(x)x.setData(fc(f))};
 function showHome(){if(!R.ready)return;setSrc('me',home?[pt(home.lon,home.lat)]:[]);sitesDraw()}
@@ -643,7 +678,7 @@ const code=c=>c==0?['Clear','sun']:c==1?['Mostly clear','sun']:c==2?['Partly clo
 // 14x14 pixel icons
 function icon(k,night){if(S.look!='pixel')return svgIcon(k,night);const c=document.createElement('canvas');c.className='ic';c.width=c.height=14;const x=c.getContext('2d'),r=(f,...a)=>{x.fillStyle=f;for(let i=0;i<a.length;i+=4)x.fillRect(a[i],a[i+1],a[i+2],a[i+3])};
  const sun=(a,b)=>night?r('#e8ecff',a+1,b,4,6,a,b+1,6,4)||(x.clearRect(a+3,b,3,4)):r('#ffd35c',a+1,b,4,6,a,b+1,6,4),cl=(f,y)=>r(f,2,y+2,10,3,4,y,5,3,1,y+3,12,2);
- if(k=='sun'){night?(r('#e8ecff',4,2,6,10,3,4,8,6),x.clearRect(7,2,4,6)):(r('#ffd35c',4,3,6,8,3,4,8,6),r('#ffa83c',6,0,2,2,6,12,2,2,0,6,2,2,12,6,2,2))}
+ if(k=='sun'){night?r('#e8ecff',5,1,4,1,4,2,3,1,3,3,3,2,2,5,4,3,3,8,4,2,4,10,8,1,5,11,6,1,7,9,5,1):(r('#ffd35c',4,3,6,8,3,4,8,6),r('#ffa83c',6,0,2,2,6,12,2,2,0,6,2,2,12,6,2,2))}
  else if(k=='part'){sun(6,1);cl('#dfe6fa',6)}else if(k=='cloud'){cl('#8d99ba',2);cl('#dfe6fa',6)}
  else if(k=='fog'){r('#b4bed8',1,3,10,2,3,6,10,2,1,9,11,2)}
  else{cl(k=='storm'?'#8d99ba':'#cfd8f0',1);if(k=='rain')r('#5bb0ff',3,8,1,3,6,9,1,3,9,8,1,3);if(k=='snow')r('#fff',3,8,1,1,6,10,1,1,9,8,1,1,4,12,1,1,10,12,1,1);if(k=='ice')r('#5bb0ff',3,8,1,3,9,8,1,3)||r('#fff',6,9,1,1,6,11,1,1);if(k=='storm')r('#ffd35c',7,7,2,2,6,9,2,1,7,10,1,1,6,11,1,2)}return c}
@@ -825,7 +860,7 @@ function refreshAll(){fetchedAt=Date.now();nextAt=fetchedAt+S.every*6e4;loadRada
 async function refreshRadar(){for(const k in R.L){const l=R.L[k];if(l.pend||!l.set)continue;if(l.set.low){loadLayer(k,true);continue}const g=l.gen;R.checks=(R.checks||0)+1;progress();plan(k).then(f=>{if(g==l.gen&&f[f.length-1].t!=l.set.last)loadLayer(k,true);else if(!l.set.P.rgb)precip(l.set)}).catch(retrySoon).finally(()=>{R.checks--;progress()})}}
 const due=()=>{if(!document.hidden&&Date.now()>=nextAt)refreshAll()};setInterval(due,15e3);document.addEventListener('visibilitychange',due);
 
-const VERSION='2.0, December 26, 2026';$('#ver').textContent=VERSION;
+const VERSION='2.2, December 26, 2026';$('#ver').textContent=VERSION;
 $('#reload').onclick=()=>location.reload();if(DEMO)$('#reload').hidden=true;
 if('serviceWorker'in navigator&&isSecureContext&&!DEMO)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 </script></body></html>

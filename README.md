@@ -26,7 +26,7 @@ Repo → **Settings** → **Pages** → Source: **Deploy from a branch** → Bra
 ## Using the radar
 - **Layers** has a checkbox for each layer and a strength slider beside it. Check as many as you want.
   - **Radar:** rain and snow, an unfiltered version, the closest station up close, storm winds, storm height, and future radar (30, 60 or 90 minutes ahead).
-  - **Satellite:** photos of the land, clouds, infrared clouds and water vapor.
+  - **Satellite:** photos of the land, and clouds.
   - **Also on the map:** warnings, storm cells, storm reports, radar stations, range rings and county lines.
 - A small **Loading radar** or **Updating radar** badge shows while new pictures come in. A rough version plays first, then it sharpens. You can keep using the map.
 - **Storm winds** only shows where rain or snow is falling, so a quiet day shows nothing. The big yellow dot is the radar station it comes from.
@@ -47,13 +47,14 @@ The graph at the top of the forecast shows how hard rain, snow or ice may fall o
 ## What's real and what's a guess
 - Radar pictures arrive every few minutes. The movement between them is estimated so it plays smoothly.
 - Rain, snow and ice colors are a best guess from temperature.
+- Clouds are really where the map shows them, but the satellite picture is coarse. The soft, wispy edges are drawn by the app.
 - Future radar and the rain graph are forecasts. They can be wrong.
 - **For warnings and safety decisions, rely on the National Weather Service.**
 
 ## Where the data comes from
 | What | Source |
 |---|---|
-| Radar, warnings on the map, storm cells and reports, infrared and water vapor clouds | NOAA / National Weather Service, through the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) |
+| Radar, warnings on the map, storm cells and reports, nighttime clouds | NOAA / National Weather Service, through the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) |
 | Forecast, temperatures for rain/snow colors, city search | [Open-Meteo](https://open-meteo.com/) (CC BY 4.0) |
 | Alerts for your location, city name | [National Weather Service](https://www.weather.gov/) |
 | Clouds | NOAA GOES: by day from CIRA through NASA GIBS, at night infrared through the Iowa Environmental Mesonet |
