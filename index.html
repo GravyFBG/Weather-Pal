@@ -140,6 +140,8 @@ body[data-look=cute] .rg{--th:#d9601a}body[data-look=cute] .tn i{background:#d96
 .side hr{width:100%;height:1px;margin:3px 0;border:0;background:rgba(255,255,255,.45);box-shadow:0 1px 0 rgba(0,0,0,.35)}
 @media(max-height:560px){.side hr{grid-column:1/-1}}
 #wind{position:absolute;left:0;top:0;pointer-events:none}#wind[hidden]{display:none}
+.rg .pn{position:absolute;transform:translate(-50%,-50%);color:var(--ink);font-weight:600;font-size:13px;line-height:1;pointer-events:none;text-shadow:0 0 3px var(--panel),0 0 3px var(--panel),0 0 5px var(--panel),0 0 5px var(--panel)}.rg .pn.end{transform:translate(-100%,-50%)}
+.rg .pt{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--th);box-shadow:0 0 0 1.5px var(--panel)}
 </style></head><body data-tab="world">
 <div id="app">
 <main id="world">
@@ -490,7 +492,7 @@ function wgStart(){const g=$('.rg');if(!g||!Wg.to){Wg.cur=null;return}wgSee.disc
 // q: strength per minute, or null with a short reason. No line is drawn without data, so a flat line always means dry.
 function rainGraph(q,k,title,say){const n=q?Math.min(30,q.length-1):0,sm=i=>{let a=0,c=0;for(let j=Math.max(0,i-1);j<=Math.min(q.length-1,i+1);j++){a+=height(q[j],k);c++}return a/c},Y=[];let p='';if(q)for(let i=0;i<=n;i++){Y.push(102-34*sm(i));p+=(i?'L':'M')+i*10+' '+Y[i].toFixed(1)}Wg.to=q?Y:null;
  const tk=[5,10,15,20,25].map(m=>`<path class="ax" d="M${m*10} 102v5"/>`).join('');
- const th=q&&tempLine(n);return`<div class="rh"><h2>${title}</h2><span>Next 30 min</span></div><div class="rg ${k}" role="img" aria-label="${say}"><div class="tp">${th?th.tags:''}</div><div class="pl"><svg viewBox="0 0 300 102" preserveAspectRatio="none"><path class="gl" d="M0 34H300"/><path class="gl" d="M0 68H300"/><path class="ax" d="M0 102H300"/>${tk}${q?`<path class="ar" d="${p}L${n*10} 102L0 102Z"/><path class="ln" d="${p}"/>`:''}${th?th.svg:''}</svg>${q?'':`<b>${say}</b>`}</div><div class="yl"><span>Heavy</span><span>Moderate</span><span>Light</span></div><div class="xl"><span style="left:0">Now</span><span style="left:33.33%">10</span><span style="left:66.67%">20</span><span style="left:100%">30 min</span></div></div>${th?`<p class="note tn"><i></i>Temperature${th.note?'. '+th.note:''}</p>`:''}`}
+ const th=q&&tempLine(n);return`<div class="rh"><h2>${title}</h2><span>Next 30 min</span></div><div class="rg ${k}" role="img" aria-label="${say}"><div class="tp">${th?th.tags:''}</div><div class="pl"><svg viewBox="0 0 300 102" preserveAspectRatio="none"><path class="gl" d="M0 34H300"/><path class="gl" d="M0 68H300"/><path class="ax" d="M0 102H300"/>${tk}${q?`<path class="ar" d="${p}L${n*10} 102L0 102Z"/><path class="ln" d="${p}"/>`:''}${th?th.svg:''}</svg>${th?th.pts:''}${q?'':`<b>${say}</b>`}</div><div class="yl"><span>Heavy</span><span>Moderate</span><span>Light</span></div><div class="xl"><span style="left:0">Now</span><span style="left:33.33%">10</span><span style="left:66.67%">20</span><span style="left:100%">30 min</span></div></div>${th?`<p class="note tn"><i></i>Temperature${th.note?'. '+th.note:''}</p>`:''}`}
 // slide the newest scan along its motion to estimate what falls at home, minute by minute
 function nowcast(){const box=$('#nowcast'),s=prim(),out=(q,k,title,say)=>{const h=rainGraph(q,k,title,say);if(box._h!==h){box._h=h;box.innerHTML=h;wgStart()}scene()},blank=say=>out(null,'rain','Rain and snow',say),draw=(q,k)=>{const name={rain:'Rain',snow:'Snow',ice:'Ice'}[k],top=Math.max(...q),a=q.findIndex(w=>w>=START[k]);
   out(q,k,(a<0?'Rain and snow':name)+'',a<0?'Nothing expected in the next 30 minutes':`${WORDS[level(top,k)]} ${k} at most, ${a?`starting in about ${a} minutes`:'falling now'}`)},
@@ -870,7 +872,9 @@ function tempLine(n){const o=temps(),now=Date.now()/1e3,fz=W&&W.metric?0:32,u=W&
  // the first time it reaches freezing in the next 12 hours, and how likely rain or snow is then
  let note='';if(Y[0]<=fz)note='Below freezing now';else{for(let i=1;i<o.length&&o[i][0]<now+432e2;i++)if(o[i][0]>now&&o[i][1]<=fz){const p=o[i-1],t=p[1]>fz?p[0]+(p[1]-fz)/(p[1]-o[i][1])*(o[i][0]-p[0]):p[0],h=W.hourly.time.reduce((b,v,j)=>Math.abs(v-t)<Math.abs(W.hourly.time[b]-t)?j:b,0),c=Math.max(...[h-1,h,h+1].map(j=>W.hourly.precipitation_probability[j]??0));
    note=`Drops below freezing around ${hm(Math.round(t/300)*3e5,tz())}${c>=30?`, with a ${c}% chance of rain or snow then. Watch for ice`:''}`;break}}
- return{note:note?note+'.':'',tags:(near&&Math.abs(a-f)>15?tag(fz+'°',f,'fz'):'')+tag(deg(Y[0]),a,''),svg:(near?`<path class="fz" d="M0 ${f.toFixed(1)}H300"/>`:'')+`<path class="tl" d="${Y.map((t,i)=>(i?'L':'M')+i*10+' '+y(t).toFixed(1)).join('')}"/>`}}
+ // a dot and a number every 5 minutes, above the line, or below it when the line runs along the top
+ const top=Math.min(...Y.map(y))<20,pts=[5,10,15,20,25,30].filter(i=>i<=n).map(i=>`<i class="pt" style="left:${i/n*100}%;top:${y(Y[i]).toFixed(1)}px"></i><span class="pn${i==n?' end':''}" style="left:${i/n*100}%;top:${(y(Y[i])+(top?13:-13)).toFixed(1)}px">${deg(Y[i])}</span>`).join('');
+ return{pts,note:note?note+'.':'',tags:(near&&Math.abs(a-f)>15?tag(fz+'°',f,'fz'):'')+tag(deg(Y[0]),a,''),svg:(near?`<path class="fz" d="M0 ${f.toFixed(1)}H300"/>`:'')+`<path class="tl" d="${Y.map((t,i)=>(i?'L':'M')+i*10+' '+y(t).toFixed(1)).join('')}"/>`}}
 const deg=t=>Math.round(t)+'°',F=t=>W&&W.metric?t*1.8+32:t;
 function paintWeather(){const c=W.current,spd=S.units=='us'?'mph':'km/h';$('#temp').textContent=deg(c.temperature_2m);
  const H=$('#hours');H.textContent='';W.hourly.time.forEach((t,i)=>{const d=el('div',`<small>${i?new Date(t*1e3).toLocaleTimeString([],{hour:'numeric',timeZone:tz()}):'Now'}</small>`,'hr');const ic=icon(code(W.hourly.weather_code[i])[1],!W.hourly.is_day[i]);d.append(ic,el('div',deg(W.hourly.temperature_2m[i])),el('small',(W.hourly.precipitation_probability[i]??0)+'%','pop'));H.append(d)});
@@ -1054,7 +1058,7 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 $('#zin').onclick=()=>R.map&&R.map.zoomIn({duration:300});$('#zout').onclick=()=>R.map&&R.map.zoomOut({duration:300});$('#zdef').onclick=()=>R.map&&R.map.easeTo({zoom:home?7.6:3.3,duration:500});
 const playIcon=()=>{const b=$('#play');b.setAttribute('aria-label',R.play?'Pause':'Play');b.innerHTML=`<svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="${R.play?'M3 2h4v14H3zM11 2h4v14h-4z':'M4 1.5v15l12-7.5z'}"/></svg>`};playIcon();$('#play').onclick=()=>{R.play=!R.play;playIcon()};
 const key=v=>{S.keyOn=v;$('#legend').hidden=!v;$('#bkey').setAttribute('aria-expanded',v)};key(S.keyOn!==false);$('#bkey').onclick=()=>{key(S.keyOn===false);save()};$('#prev').onclick=()=>stepTo(-1);$('#next').onclick=()=>stepTo(1);
-const spd=()=>$('#spd').textContent=S.pace+'x';spd();$('#spd').onclick=()=>{S.pace={1:.5,.5:2,2:4,4:1}[S.pace]||1;save();spd()};
+const spd=()=>$('#spd').textContent=S.pace+'x';spd();$('#spd').onclick=()=>{S.pace={.5:1,1:2,2:4,4:.5}[S.pace]||1;save();spd()};
 const sc=$('#scrub');sc.oninput=()=>{if(!D)return;R.drag=true;R.hold=0;R.fade=1;R.p=sc.value/1000;R.t=toT(R.p);R.map.triggerRepaint()};sc.onchange=()=>R.drag=false;
 function setHome(h){home=h;W=null;if(DEMO){cache.clear();bytes=0;nodes.clear();if(R.ready)overlays()}$('#place').textContent=h.name||'Your location';$('#temp').textContent='--';$('#cond').textContent='Loading';$('#alerts').textContent='';showHome();loadWeather();loadObs();if(R.map)R.map.jumpTo({center:[h.lon,h.lat],zoom:7.6});if(R.ready){loadRadar();satellites()}}
 function noLoc(m){if(DEMO)return;$('#place').textContent='Pick a city';$('#cond').textContent=m;scene();buildSet();if(!$('#dset').open)$('#dset').showModal()}
@@ -1076,7 +1080,7 @@ function refreshAll(){fetchedAt=Date.now();nextAt=fetchedAt+S.every*6e4;loadRada
 async function refreshRadar(){for(const k in R.L){const l=R.L[k];if(l.pend||!l.set)continue;if(l.set.low){loadLayer(k,true);continue}const g=l.gen;R.checks=(R.checks||0)+1;progress();plan(k).then(f=>{if(g==l.gen&&f[f.length-1].t!=l.set.last)loadLayer(k,true);else if(!l.set.P.rgb)precip(l.set)}).catch(retrySoon).finally(()=>{R.checks--;progress()})}}
 const due=()=>{if(!document.hidden&&Date.now()>=nextAt)refreshAll()};setInterval(due,15e3);document.addEventListener('visibilitychange',due);
 
-const VERSION='2.6, December 28, 2026';$('#ver').textContent=VERSION;
+const VERSION='2.7, December 28, 2026';$('#ver').textContent=VERSION;
 $('#reload').onclick=()=>location.reload();if(DEMO)$('#reload').hidden=true;
 if('serviceWorker'in navigator&&isSecureContext&&!DEMO)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 </script></body></html>

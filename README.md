@@ -34,7 +34,7 @@ Repo → **Settings** → **Pages** → Source: **Deploy from a branch** → Bra
 - Tap anywhere on the map to see what's falling there, plus any warning or storm at that spot.
 - Rain runs green to red, snow is blue, ice is pink. The color key stays open at the bottom; tap **Key** to hide it.
 - On wide screens, drag the bar between the forecast and the radar to resize them. **Full screen** hides everything but the radar. The scene has its own full screen button.
-- The speed button goes 1x, 0.5x, 2x, 4x. Views you've already loaded are kept for a while, so zooming back is instant.
+- The speed button goes 0.5x, 1x, 2x, 4x. Views you've already loaded are kept for a while, so zooming back is instant.
 - **+** and **−** zoom, **Default** goes back to the normal zoom, and **My Location** goes back to you.
 
 ## Is it raining right now?
@@ -50,7 +50,7 @@ When it's dry out, birds fly over the scene, and high wind makes them nervous. I
 - The scene draws at 20 frames a second at most, the radar at 60. Neither one draws while it's off screen.
 
 ## Rain in the next 30 minutes
-The graph at the top of the forecast shows how hard rain, snow or ice may fall over the next 30 minutes: light, moderate or heavy. A flat line at the bottom means it should stay dry. If there's no line at all, the graph is waiting on the radar and says why. It comes from sliding the newest radar picture along the way the storm is moving. The orange line is the temperature. A dashed line marks freezing when it's close, and a note says when it will drop below.
+The graph at the top of the forecast shows how hard rain, snow or ice may fall over the next 30 minutes: light, moderate or heavy. A flat line at the bottom means it should stay dry. If there's no line at all, the graph is waiting on the radar and says why. It comes from sliding the newest radar picture along the way the storm is moving. The orange line is the temperature, with a number every 5 minutes. A dashed line marks freezing when it's close, and a note says when it will drop below.
 
 ## What's real and what's a guess
 - Radar pictures arrive every few minutes. The movement between them is estimated so it plays smoothly.
