@@ -280,7 +280,7 @@ async function demoGet(u){const iso=t=>new Date(t).toISOString(),now=Date.now(),
  if(u.includes('lsr.geojson'))return P([['HAIL',1,'INCH',-40,8,'Quarter-size hail reported by the public. (Demo)'],['TSTM WND GST',64,'MPH',-62,-24,'Measured at an airport. (Demo)'],['TSTM WND DMG',null,'',-78,30,'Trees down across a road. (Demo)']].map(([typetext,magf,unit,x,y,remark],i)=>({type:'Feature',properties:{typetext,magf,unit,city:'Demo report',state:'US',valid:iso(now-(i*21+35)*6e4),remark},geometry:{type:'Point',coordinates:dll(x,y)}})));
  if(u.includes('geocoding')){const v=decodeURIComponent(u.match(/name=([^&]*)/)[1]).toLowerCase();return{results:CITIES.filter(c=>c[0].toLowerCase().includes(v)).slice(0,6).map(([name,admin1,latitude,longitude])=>({name,admin1,latitude,longitude}))}}
  if(u.includes('alerts/active'))return{features:[{properties:{event:'Demo: Severe Thunderstorm Watch',ends:iso(now+3*36e5),description:'This is a sample alert so you can see how one looks. It is not real.',instruction:''}}]};
- if(u.includes('hourly=wind_speed')){const g=k=>u.match(k+'=([^&]*)')[1].split(',').map(Number),la=g('latitude'),lo=g('longitude'),t0=Math.floor(now/36e5)*3600-4*3600;return la.map((a,i)=>({hourly:{time:Array.from({length:10},(_,k)=>t0+k*3600),wind_speed_10m:Array.from({length:10},(_,k)=>14+8*Math.sin(a*2+lo[i]+k*.3)),wind_direction_10m:Array.from({length:10},(_,k)=>235+35*Math.sin(lo[i]*1.3+k*.25)+20*Math.cos(a*2))}}))}
+ if(u.includes('hourly=wind_speed')){const g=k=>u.match(k+'=([^&]*)')[1].split(',').map(Number),la=g('latitude'),lo=g('longitude'),t0=Math.floor(now/36e5)*3600-4*3600;return la.map((a,i)=>({hourly:{time:Array.from({length:10},(_,k)=>t0+k*3600),wind_speed_700hPa:Array(10).fill(50),wind_direction_700hPa:Array.from({length:10},()=>265+12*Math.sin(lo[i]*.6+a*.4))}}))}
  if(u.includes('wet_bulb')){const g=k=>u.match(k+'=([^&]*)')[1].split(',').map(Number),la=g('latitude'),lo=g('longitude'),h=dc(),[hx,hy]=merc(h.lon,h.lat),t0=Math.floor(now/36e5)*3600-4*3600;return la.map((a,i)=>{const[x,y]=merc(lo[i],a),X=(x-hx)*32768,Y=(y-hy)*32768,w=[],c=[];for(let k=0;k<24;k++){w.push(16);c.push(63)}return{hourly:{time:Array.from({length:24},(_,k)=>t0+k*3600),wet_bulb_temperature_2m:w,weather_code:c}}})}
  if(u.includes('/v1/forecast')){const us=S.units=='us',T=f=>us?f:Math.round((f-32)/1.8*10)/10,w=v=>us?v:Math.round(v*1.609),h=Math.floor(now/36e5)*3600,d=new Date;d.setHours(0,0,0,0);const d0=d/1e3,hr=x=>new Date(x*1e3).getHours(),codes=[2,95,95,81,63,61,3,3,2,2,1,1,0,0,0,1,1,2,2,3,3,2,1,1],hrs=Array.from({length:24},(_,i)=>h+i*3600),ds=Array.from({length:7},(_,i)=>d0+i*86400);
   return{timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,current:{temperature_2m:T(71),relative_humidity_2m:78,apparent_temperature:T(73),is_day:1,precipitation:0,weather_code:2,cloud_cover:58,pressure_msl:1004,wind_speed_10m:w(17),wind_direction_10m:205,wind_gusts_10m:w(33),dew_point_2m:T(64),visibility:us?52800:16093,snow_depth:0},
@@ -680,31 +680,47 @@ in vec2 a;out vec2 v;void main(){v=a;gl_Position=vec4(a*2.-1.,0.,1.);}`,CLOUD_FS
   gl.bindVertexArray(null);gl.activeTexture(gl.TEXTURE0)}});
 
 // ---------- wind arrows ----------
-// Dozens of small arrows that point where the wind is going. Longer means stronger, a dot means calm.
-// A single radar only sees air moving toward or away from it, never the true direction, so these come from the hourly
-// wind forecast near the ground on a grid of points, blended in between and moved along with the radar's clock.
-const Wd={g:null,pts:new Map,gen:0,key:'',cv:null};
+// Dozens of small arrows that show which way the weather is moving. Longer means faster, a dot means barely moving.
+// Where there is rain or cloud, the direction is measured from the pictures themselves, so the arrows match what is on
+// screen. Everywhere else it is the forecast wind about 2 miles up, the height that carries most storms. Wind near the
+// ground is a different thing and often blows another way, so it is not used here.
+const Wd={n:0,g:null,pts:new Map,gen:0,key:'',cv:null};
 async function windLoad(){if(!R.map||!R.ready)return;if(!on('wind')){windDraw();return}const b=R.map.getBounds(),[x0,y0]=merc(b.getWest(),Math.min(80,b.getNorth())),[x1,y1]=merc(b.getEast(),Math.max(-80,b.getSouth())),hr=Math.floor(Date.now()/36e5);
  // 4 to 8 steps along the long side of the view, and never finer than about 15 miles
  const st=2**-Math.min(10,Math.ceil(-Math.log2(Math.max(x1-x0,y1-y0)/4))),c=Wd.g;
  if(c&&c.hr==hr&&c.home==(DEMO&&home?home.lat:0)&&c.st<=st*2&&x0>=c.x&&y0>=c.y&&x1<=c.x+(c.nx-1)*c.st&&y1<=c.y+(c.ny-1)*c.st)return windDraw();
  const gen=++Wd.gen,x=Math.floor(x0/st)*st,y=Math.floor(y0/st)*st,nx=Math.ceil(x1/st)-Math.floor(x0/st)+1,ny=Math.ceil(y1/st)-Math.floor(y0/st)+1,K=[],miss=[];
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const[lon,lat]=unmerc(x+i*st,y+j*st),k=[hr,lat.toFixed(2),lon.toFixed(2)].join();K.push(k);if(!Wd.pts.has(k))miss.push(k)}
- try{if(miss.length){const q=miss.map(k=>k.split(','));let j=await get(`https://api.open-meteo.com/v1/forecast?latitude=${q.map(k=>k[1])}&longitude=${q.map(k=>k[2])}&hourly=wind_speed_10m,wind_direction_10m&wind_speed_unit=mph&past_hours=4&forecast_hours=6&timeformat=unixtime`,'json',2);if(!Array.isArray(j))j=[j];
-   if(Wd.pts.size>1500)Wd.pts.clear();miss.forEach((k,i)=>{const h=j[i].hourly,s=h.wind_speed_10m,d=h.wind_direction_10m;Wd.pts.set(k,{t:h.time[0],u:s.map((v,n)=>-(v||0)*Math.sin((d[n]||0)*Math.PI/180)),v:s.map((v,n)=>(v||0)*Math.cos((d[n]||0)*Math.PI/180))})})}
+ try{if(miss.length){const q=miss.map(k=>k.split(','));let j=await get(`https://api.open-meteo.com/v1/forecast?latitude=${q.map(k=>k[1])}&longitude=${q.map(k=>k[2])}&hourly=wind_speed_700hPa,wind_direction_700hPa&wind_speed_unit=mph&past_hours=4&forecast_hours=6&timeformat=unixtime`,'json',2);if(!Array.isArray(j))j=[j];
+   if(Wd.pts.size>1500)Wd.pts.clear();miss.forEach((k,i)=>{const h=j[i].hourly,s=h.wind_speed_700hPa,d=h.wind_direction_700hPa;Wd.pts.set(k,{t:h.time[0],u:s.map((v,n)=>-(v||0)*Math.sin((d[n]||0)*Math.PI/180)),v:s.map((v,n)=>(v||0)*Math.cos((d[n]||0)*Math.PI/180))})})}
   if(gen!=Wd.gen)return;const N=K.map(k=>Wd.pts.get(k));if(N.some(p=>!p))return windLoad();Wd.g={x,y,st,nx,ny,N,hr,home:DEMO&&home?home.lat:0};Wd.key='';windDraw()}
  catch(e){if(gen==Wd.gen){console.warn('wind',e.message);retrySoon()}}}
-// miles per hour to the right and down the screen, at a spot on the map and a moment
-function windAt(X,Y,t){const g=Wd.g;if(!g)return null;const a=(X-g.x)/g.st,b=(Y-g.y)/g.st;if(a<0||b<0||a>g.nx-1||b>g.ny-1)return null;const i=Math.min(a|0,g.nx-2),j=Math.min(b|0,g.ny-2),p=a-i,q=b-j;let u=0,v=0;
+// the forecast part: miles per hour to the right and down the screen, at a spot on the map and a moment
+function aloft(X,Y,t){const g=Wd.g;if(!g)return null;const a=(X-g.x)/g.st,b=(Y-g.y)/g.st;if(a<0||b<0||a>g.nx-1||b>g.ny-1)return null;const i=Math.min(a|0,g.nx-2),j=Math.min(b|0,g.ny-2),p=a-i,q=b-j;let u=0,v=0;
  for(const[m,n,k]of[[0,0,(1-p)*(1-q)],[1,0,p*(1-q)],[0,1,(1-p)*q],[1,1,p*q]]){const o=g.N[(j+n)*g.nx+i+m],h=clamp((t/1e3-o.t)/3600,0,o.u.length-1.001),c=h|0,f=h-c;u+=k*(o.u[c]*(1-f)+o.u[c+1]*f);v+=k*(o.v[c]*(1-f)+o.v[c+1]*f)}return[u,v]}
-function windDraw(){const m=R.map;if(!m)return;let c=Wd.cv;const show=on('wind')&&Wd.g;if(!c||c.parentNode!=m.getCanvasContainer()){if(!show)return;c=Wd.cv=document.createElement('canvas');c.id='wind';c.setAttribute('aria-hidden','true');m.getCanvasContainer().append(c);Wd.key=''}
+// the measured part: average movement over the whole loop, and how much rain or cloud there was to measure (0 to 1)
+function motionOf(s,rain){if(!s||!s.flows||!s.flows.length)return null;if(s.mv)return s.mv;const f0=s.flows[0],gw=f0.gw,gh=f0.gh,n=gw*gh,u=new Float32Array(n),v=new Float32Array(n),w=new Float32Array(n),b=rain?s.r.box:s.box,F=s.frames,thr=rain?88:50;
+ for(const f of s.flows)for(let i=0;i<n;i++){u[i]+=f.u[i]/f.dt/s.flows.length;v[i]+=f.v[i]/f.dt/s.flows.length}
+ for(let y=0;y<gh;y++){const lat=unmerc(.5,b[1]+b[3]*(y+.5)/gh)[1],k=24901*Math.cos(lat*Math.PI/180)*60;for(let x=0;x<gw;x++){const i=y*gw+x;u[i]*=b[2]*k;v[i]*=b[3]*k;let c=0,m=0;
+   for(const f of F){const d=rain?f.sc:f.a;for(let q=0;q<3;q++)for(let p=0;p<3;p++){m++;if(d[Math.min(s.H-1,((y+(q+.5)/3)/gh*s.H)|0)*s.W+Math.min(s.W-1,((x+(p+.5)/3)/gw*s.W)|0)]>thr)c++}}w[i]=clamp(c/m*3,0,1)}}
+ for(let t=0;t<4;t++){const o=w.slice();for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){let a=0,m=0;for(let q=-1;q<2;q++)for(let p=-1;p<2;p++){const X=x+p,Y=y+q;if(X<0||Y<0||X>=gw||Y>=gh)continue;a+=o[Y*gw+X];m++}w[y*gw+x]=a/m}}
+ for(let i=0;i<n;i++)w[i]=clamp(w[i]*3,0,1);
+ return s.mv={id:++Wd.n,b,gw,gh,u,v,w}}
+function measured(m,X,Y){if(!m)return null;const a=(X-m.b[0])/m.b[2],b=(Y-m.b[1])/m.b[3];if(a<0||b<0||a>1||b>1)return null;const[u,v]=flowAt(m,a,b),[w]=flowAt({gw:m.gw,gh:m.gh,u:m.w,v:m.w},a,b);return[u,v,w]}
+const movers=()=>[on('geo')?motionOf(Cl.set,false):null,motionOf(prim(),true)];
+function windAt(X,Y,t,M=movers()){let q=aloft(X,Y,t),sure=q?1:0;
+ M.forEach((m,rain)=>{const p=measured(m,X,Y);if(!p)return;const s=Math.hypot(p[0],p[1]);let k=p[2];
+  // snow on the ground looks like a cloud that never moves, so a still cloud is not believed
+  if(!rain)k*=clamp((s-Math.max(5,q?Math.hypot(q[0],q[1])*.2:0))/4,0,1);else if(s<3)k*=.3;
+  q=q?[q[0]+(p[0]-q[0])*k,q[1]+(p[1]-q[1])*k]:[p[0],p[1]];sure=Math.max(sure,k)});return sure>.2?q:null}
+function windDraw(){const m=R.map;if(!m)return;let c=Wd.cv;const show=on('wind'),M=show?movers():[],G=Wd.g;if(!c||c.parentNode!=m.getCanvasContainer()){if(!show)return;c=Wd.cv=document.createElement('canvas');c.id='wind';c.setAttribute('aria-hidden','true');m.getCanvasContainer().append(c);Wd.key=''}
  c.hidden=!show;if(!show){Wd.key='';return}
- const k=m.getCanvas(),w=k.clientWidth,h=k.clientHeight,z=m.getZoom(),dpr=Math.min(2,devicePixelRatio||1),t=D?R.t:Date.now(),o=m.getCenter(),key=[w,h,z,o.lng,o.lat,Math.round(t/12e4),S.str.wind,Wd.g.hr,Wd.g.x,Wd.g.y,Wd.g.st].join();if(key==Wd.key)return;Wd.key=key;
+ const k=m.getCanvas(),w=k.clientWidth,h=k.clientHeight,z=m.getZoom(),dpr=Math.min(2,devicePixelRatio||1),t=D?R.t:Date.now(),o=m.getCenter(),key=[w,h,z,o.lng,o.lat,Math.round(t/12e4),S.str.wind,G&&[G.hr,G.x,G.y,G.st],...M.map(m=>m&&m.id)].join();if(key==Wd.key)return;Wd.key=key;
  if(c.width!=Math.round(w*dpr)||c.height!=Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.width=w+'px';c.style.height=h+'px'}
  const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);const W1=512*2**z,[cx,cy]=merc(o.lng,o.lat),sp=44/(512*2**Math.round(z)),L=cx-w/2/W1,T=cy-h/2/W1,A=new Path2D,P=new Path2D;
  // the arrows are pinned to the map, every other row shifted over by half
- for(let j=Math.floor(T/sp);j*sp<T+h/W1+sp;j++)for(let i=Math.floor(L/sp)-1;i*sp<L+w/W1+sp;i++){const X=(i+(j&1)*.5)*sp,Y=j*sp,q=windAt(X,Y,t);if(!q)continue;const a=(X-L)*W1,b=(Y-T)*W1,s=Math.hypot(q[0],q[1]);if(s<2){P.moveTo(a+1.6,b);P.arc(a,b,1.6,0,7);continue}
-  const e=q[0]/s,f=q[1]/s,l=Math.min(11,4.5+s*.2),hx=a+e*l,hy=b+f*l,k=4.6;A.moveTo(a-e*l,b-f*l);A.lineTo(hx,hy);A.moveTo(hx-e*k-f*k*.8,hy-f*k+e*k*.8);A.lineTo(hx,hy);A.lineTo(hx-e*k+f*k*.8,hy-f*k-e*k*.8)}
+ for(let j=Math.floor(T/sp);j*sp<T+h/W1+sp;j++)for(let i=Math.floor(L/sp)-1;i*sp<L+w/W1+sp;i++){const X=(i+(j&1)*.5)*sp,Y=j*sp,q=windAt(X,Y,t,M);if(!q)continue;const a=(X-L)*W1,b=(Y-T)*W1,s=Math.hypot(q[0],q[1]);if(s<2){P.moveTo(a+1.6,b);P.arc(a,b,1.6,0,7);continue}
+  const e=q[0]/s,f=q[1]/s,l=Math.min(11,4.5+s*.13),hx=a+e*l,hy=b+f*l,k=4.6;A.moveTo(a-e*l,b-f*l);A.lineTo(hx,hy);A.moveTo(hx-e*k-f*k*.8,hy-f*k+e*k*.8);A.lineTo(hx,hy);A.lineTo(hx-e*k+f*k*.8,hy-f*k-e*k*.8)}
  x.lineCap=x.lineJoin='round';c.style.opacity=S.str.wind/100;x.strokeStyle='rgba(8,12,22,.85)';x.lineWidth=4.2;x.stroke(A);x.stroke(P);x.strokeStyle=x.fillStyle='#fff';x.lineWidth=1.8;x.stroke(A);x.fill(P)}
 
 const EMPTY={type:'FeatureCollection',features:[]};
@@ -781,7 +797,7 @@ function tap(e){const m=R.map,{lng,lat}=e.lngLat,p=e.point,box=[[p.x-12,p.y-12],
  if(site){S.site=site.properties.id;if(!on('n0b'))S.on.n0b=true;save();buildLayers();sitesDraw();loadRadar(true);return}
  const h=[],here={lat,lon:lng},src=ORDER.slice().reverse().map(k=>on(k)&&!PRODS[k].rgb&&R.L[k]&&R.L[k].set).filter(x=>x&&shown(x)).sort((a,b)=>(b==prim())-(a==prim()))[0],v=src&&valueAt(src,lat,lng,R.t);
  if(v){const d=dbz(v.v),dry=v.v<1||d<10,rate=inhr(Math.min(d,55));h.push(`<h3>${dry?'Dry here':WORDS[level(d,v.kind)]+' '+v.kind}</h3>`);if(!dry)h.push(`<p>${v.kind!='rain'?'Watch for slick roads.':d<18?'It may dry up before reaching the ground.':`${S.units=='us'?(rate<.1?'Less than 0.1':'About '+rate.toFixed(1))+' inches':'About '+Math.max(1,Math.round(rate*25.4))+' mm'} an hour if it keeps up.`}${d>=57&&v.kind=='rain'?' Hail is possible.':''}</p>`)}else h.push('<h3>This spot</h3>');
- {const q=on('wind')&&windAt(...merc(lng,lat),D?R.t:Date.now());if(q){const s=Math.hypot(q[0],q[1]);h.push(`<p>${s<2?'Wind is calm.':`Wind ${Math.round(S.units=='us'?s:s*1.609)} ${S.units=='us'?'mph':'km/h'}, blowing toward the ${({N:'north',NE:'northeast',E:'east',SE:'southeast',S:'south',SW:'southwest',W:'west',NW:'northwest'})[compass((Math.atan2(q[0],-q[1])*180/Math.PI+360)%360)]}.`}</p>`)}}
+ {const q=on('wind')&&windAt(...merc(lng,lat),D?R.t:Date.now());if(q){const s=Math.hypot(q[0],q[1]);h.push(`<p>${s<3?'The weather here is barely moving.':`The weather here is moving ${({N:'north',NE:'northeast',E:'east',SE:'southeast',S:'south',SW:'southwest',W:'west',NW:'northwest'})[compass((Math.atan2(q[0],-q[1])*180/Math.PI+360)%360)]} at about ${Math.round((S.units=='us'?s:s*1.609)/5)*5||5} ${S.units=='us'?'mph':'km/h'}.`}</p>`)}}
  h.push(`<p class="note">${v?'At '+hm(R.t)+'. ':''}${home?`${mi(dist(home,here))} ${compass(bearing(home,here))} of ${esc(home.name||'you')}`:''}</p>`);
  const s=ORDER.some(k=>on(k)&&PRODS[k].site)&&siteNow();if(s){const d=dist(s,here)*1.609,b=Math.sqrt(d*d+8494**2+2*d*8494*Math.sin(.5*Math.PI/180))-8494;h.push(`<p class="note">${mi(d/1.609)} from ${esc(s.id)}. The radar beam passes about ${S.units=='us'?Math.round(b*32.808)*100+' ft':Math.round(b*10)*100+' m'} overhead here.</p>`)}
  const seen=new Set;for(const f of near('warnF')){const q=f.properties,k=q.name+q.exp;if(seen.has(k))continue;seen.add(k);h.push(`<p><b style="color:${q.c}">${esc(q.name)}${q.emg?' EMERGENCY':q.pds?' (particularly dangerous)':''}</b><br>Until ${hm(q.exp)}${q.wind?`. Wind ${esc(q.wind)} mph`:''}${q.hail?`. Hail ${esc(q.hail)} in`:''}${q.tor?`. Tornado ${esc(q.tor).toLowerCase()}`:''}${q.dmg?`. Damage threat ${esc(q.dmg).toLowerCase()}`:''}</p>`)}
@@ -1012,7 +1028,7 @@ const OVS={warn:['Warnings','Tornado, severe storm, flood and other warning outl
 function opt(type,name,l,d,on,fn){const o=el('label',`<input type="${type}" name="${name}"${on?' checked':''}><span>${esc(l)}<small>${esc(d)}</small></span>`,'opt');o.firstChild.onchange=e=>fn(e.target.checked);return o}
 const strength=(k,name)=>{const l=el('label',`<span class="note">Strength</span><output>${S.str[k]}%</output><input type="range" min="10" max="100" step="5" value="${S.str[k]}" aria-label="${esc(name)} strength">`,'sl str');l.querySelector('input').oninput=e=>{S.str[k]=+e.target.value;l.querySelector('output').textContent=S.str[k]+'%';save();if(R.map){R.map.triggerRepaint();if(k=='land')satellites()}};return l};
 function layerRows(box,keys,info,changed){box.textContent='';for(const k of keys){const[n,d]=info(k),r=el('div',null,'lay');r.append(opt('checkbox','',n,d,on(k),v=>{S.on[k]=v;save();changed();buildLayers();legend();head()}));const z=strength(k,n);if(!on(k)){z.classList.add('off');z.querySelector('input').disabled=true}r.append(z);box.append(r)}}
-function buildLayers(){const act=document.activeElement,keepAt=$('#dlay').scrollTop;layerRows($('#prods'),['mrms','n0b','wind','eet'],k=>k=='wind'?['Wind','Small arrows that point where the wind is going. Longer is stronger, a dot is calm. From the hourly forecast.']:[PRODS[k].name,PRODS[k].desc],()=>{sitesDraw();loadRadar()});layerRows($('#sats'),SATS,k=>SATDEF[k],satellites);
+function buildLayers(){const act=document.activeElement,keepAt=$('#dlay').scrollTop;layerRows($('#prods'),['mrms','n0b','wind','eet'],k=>k=='wind'?['Wind','Small arrows that show which way the rain and clouds are moving. Longer is faster. In clear areas they show the forecast wind about 2 miles up.']:[PRODS[k].name,PRODS[k].desc],()=>{sitesDraw();loadRadar()});layerRows($('#sats'),SATS,k=>SATDEF[k],satellites);
  $('#sitebox').hidden=!on('n0b');const s=$('#site');s.innerHTML='<option value="auto">Nearest to me</option>'+R.sites.filter(x=>x.type!='COMPOSITE').map(x=>[x,home?dist(home,x):0]).sort((a,b)=>a[1]-b[1]).map(([x,d])=>`<option value="${esc(x.id)}">${esc(x.name)} (${esc(x.id)})${home?', '+mi(d):''}</option>`).join('');s.value=S.site;s.onchange=()=>{S.site=s.value;save();sitesDraw();loadRadar(true);head()};
  seg($('#lens'),[[30,'30 min'],[60,'1 hr'],[120,'2 hr'],[180,'3 hr']],()=>S.len,v=>{S.len=v;loadRadar();satellites()});seg($('#flens'),[[0,'Off'],[.5,'30 min'],[1,'60 min'],[1.5,'90 min']],()=>on('hrrr')?S.flen:0,v=>{S.on.hrrr=!!v;if(v)S.flen=v;save();loadRadar();legend();head()});
  const M=$('#motion');M.textContent='';M.append(opt('checkbox','','Smooth motion','Fills in the movement between radar pictures.',S.smooth,v=>{S.smooth=v;save();R.map.triggerRepaint()}));
@@ -1060,7 +1076,7 @@ function refreshAll(){fetchedAt=Date.now();nextAt=fetchedAt+S.every*6e4;loadRada
 async function refreshRadar(){for(const k in R.L){const l=R.L[k];if(l.pend||!l.set)continue;if(l.set.low){loadLayer(k,true);continue}const g=l.gen;R.checks=(R.checks||0)+1;progress();plan(k).then(f=>{if(g==l.gen&&f[f.length-1].t!=l.set.last)loadLayer(k,true);else if(!l.set.P.rgb)precip(l.set)}).catch(retrySoon).finally(()=>{R.checks--;progress()})}}
 const due=()=>{if(!document.hidden&&Date.now()>=nextAt)refreshAll()};setInterval(due,15e3);document.addEventListener('visibilitychange',due);
 
-const VERSION='2.5, December 28, 2026';$('#ver').textContent=VERSION;
+const VERSION='2.6, December 28, 2026';$('#ver').textContent=VERSION;
 $('#reload').onclick=()=>location.reload();if(DEMO)$('#reload').hidden=true;
 if('serviceWorker'in navigator&&isSecureContext&&!DEMO)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 </script></body></html>

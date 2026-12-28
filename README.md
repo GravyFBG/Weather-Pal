@@ -30,7 +30,7 @@ Repo → **Settings** → **Pages** → Source: **Deploy from a branch** → Bra
   - **Satellite:** photos of the land, and clouds that move with the radar.
   - **Also on the map:** warnings, storm cells, storm reports, radar stations, range rings and county lines.
 - A small **Loading radar** or **Updating radar** badge shows while new pictures come in. A rough version plays first, then it sharpens. You can keep using the map.
-- **Wind** draws small arrows that point where the wind is going. Longer is stronger, a dot is calm. Tap the map for the speed. It comes from the hourly forecast, so it can miss sudden gusts inside a storm.
+- **Wind** draws small arrows that show which way the weather is moving. Longer is faster. Where there's rain or cloud, the direction is measured from the radar and satellite pictures. In clear areas it's the forecast wind about 2 miles up. Wind on the ground can blow a different way; that's under **Right now** in the forecast. Tap the map for the speed.
 - Tap anywhere on the map to see what's falling there, plus any warning or storm at that spot.
 - Rain runs green to red, snow is blue, ice is pink. The color key stays open at the bottom; tap **Key** to hide it.
 - On wide screens, drag the bar between the forecast and the radar to resize them. **Full screen** hides everything but the radar. The scene has its own full screen button.
