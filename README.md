@@ -24,16 +24,24 @@ Repo → **Settings** → **Pages** → Source: **Deploy from a branch** → Bra
 2. Add to home screen: Chrome ⋮ → **Add to home screen** (or **Install app**). On iPhone: Safari → Share → **Add to Home Screen**.
 
 ## Using the radar
-- **Layers** has a checkbox for each layer and a strength slider beside it. Check as many as you want.
-  - **Radar:** rain and snow, an unfiltered version, the closest station up close, storm winds, storm height, and future radar (30, 60 or 90 minutes ahead).
+- **Radar Settings** has a checkbox for each layer and a strength slider beside it. Check as many as you want.
+  - **Radar:** rain and snow, an unfiltered version, the closest station up close, storm winds and storm height.
+  - **Future radar:** off, or 30, 60 or 90 minutes past the real radar.
   - **Satellite:** photos of the land, and clouds that move with the radar.
   - **Also on the map:** warnings, storm cells, storm reports, radar stations, range rings and county lines.
 - A small **Loading radar** or **Updating radar** badge shows while new pictures come in. A rough version plays first, then it sharpens. You can keep using the map.
 - **Storm winds** only shows where rain or snow is falling, so a quiet day shows nothing. The big yellow dot is the radar station it comes from.
 - Tap anywhere on the map to see what's falling there, plus any warning or storm at that spot.
-- Rain runs green to red, snow is blue, ice is pink. **Key** shows the full color key.
+- Rain runs green to red, snow is blue, ice is pink. The color key stays open at the bottom; tap **Key** to hide it.
 - On wide screens, drag the bar between the forecast and the radar to resize them. **Full screen** hides everything but the radar. The scene has its own full screen button.
-- **+** and **−** zoom, **Default** goes back to the normal zoom, and **Me** goes back to your location.
+- The speed button goes 1x, 0.5x, 2x, 4x. Views you've already loaded are kept for a while, so zooming back is instant.
+- **+** and **−** zoom, **Default** goes back to the normal zoom, and **My Location** goes back to you.
+
+## Is it raining right now?
+The scene and the words under the temperature follow the radar right over you, not the forecast. If the radar is borderline, you see a few drops instead of a downpour, and the nearest weather station breaks the tie when its report is recent. Small changes have to last a minute and a half before the scene switches. Radar runs a few minutes behind and rain takes time to fall, so expect it to be off by a few minutes. **5 min** in **Settings** is the most accurate.
+
+## The birds
+When it's dry out, birds fly over the scene, and high wind makes them nervous. In rain, snow, fog or at night they hide in the trees and only their comments show. During a real warning they only say **!**. **Settings** can preview any weather, including a windy day.
 
 ## Battery and data
 - **Settings › Get new data every** sets how often the app checks for new data: 5, 10, 15, 30 or 60 minutes. **Refresh now** checks right away. Moving the map or changing layers still loads what's needed.
@@ -42,7 +50,7 @@ Repo → **Settings** → **Pages** → Source: **Deploy from a branch** → Bra
 - The scene draws at 20 frames a second at most, the radar at 60. Neither one draws while it's off screen.
 
 ## Rain in the next 30 minutes
-The graph at the top of the forecast shows how hard rain, snow or ice may fall over the next 30 minutes: light, moderate or heavy. A flat line at the bottom means it should stay dry. If there's no line at all, the graph is waiting on the radar and says why. It comes from sliding the newest radar picture along the way the storm is moving.
+The graph at the top of the forecast shows how hard rain, snow or ice may fall over the next 30 minutes: light, moderate or heavy. A flat line at the bottom means it should stay dry. If there's no line at all, the graph is waiting on the radar and says why. It comes from sliding the newest radar picture along the way the storm is moving. The orange line is the temperature. A dashed line marks freezing when it's close, and a note says when it will drop below.
 
 ## What's real and what's a guess
 - Radar pictures arrive every few minutes. The movement between them is estimated so it plays smoothly.
