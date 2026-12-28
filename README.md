@@ -25,12 +25,12 @@ Repo → **Settings** → **Pages** → Source: **Deploy from a branch** → Bra
 
 ## Using the radar
 - **Radar Settings** has a checkbox for each layer and a strength slider beside it. Check as many as you want.
-  - **Radar:** rain and snow, an unfiltered version, the closest station up close, storm winds and storm height.
+  - **Radar:** rain and snow, the closest station up close, wind and storm height.
   - **Future radar:** off, or 30, 60 or 90 minutes past the real radar.
   - **Satellite:** photos of the land, and clouds that move with the radar.
   - **Also on the map:** warnings, storm cells, storm reports, radar stations, range rings and county lines.
 - A small **Loading radar** or **Updating radar** badge shows while new pictures come in. A rough version plays first, then it sharpens. You can keep using the map.
-- **Storm winds** only shows where rain or snow is falling, so a quiet day shows nothing. The big yellow dot is the radar station it comes from.
+- **Wind** draws small arrows that point where the wind is going. Longer is stronger, a dot is calm. Tap the map for the speed. It comes from the hourly forecast, so it can miss sudden gusts inside a storm.
 - Tap anywhere on the map to see what's falling there, plus any warning or storm at that spot.
 - Rain runs green to red, snow is blue, ice is pink. The color key stays open at the bottom; tap **Key** to hide it.
 - On wide screens, drag the bar between the forecast and the radar to resize them. **Full screen** hides everything but the radar. The scene has its own full screen button.
@@ -63,7 +63,7 @@ The graph at the top of the forecast shows how hard rain, snow or ice may fall o
 | What | Source |
 |---|---|
 | Radar, warnings on the map, storm cells and reports | NOAA / National Weather Service, through the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) |
-| Forecast, temperatures for rain/snow colors, city search | [Open-Meteo](https://open-meteo.com/) (CC BY 4.0) |
+| Forecast, wind arrows, temperatures for rain/snow colors, city search | [Open-Meteo](https://open-meteo.com/) (CC BY 4.0) |
 | Alerts for your location, city name | [National Weather Service](https://www.weather.gov/) |
 | Clouds | NOAA GOES satellites, processed by CIRA, from the [NOAA NESDIS map server](https://satellitemaps.nesdis.noaa.gov/arcgis/rest/services). If it is down, one still picture from NASA GIBS by day or the Iowa Environmental Mesonet at night |
 | Land photos, zoomed out | [Sentinel-2 cloudless](https://s2maps.eu) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2016 & 2017), CC BY 4.0 |
