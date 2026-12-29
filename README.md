@@ -14,7 +14,7 @@ A live US weather app built around the radar: smooth storm animation, stackable 
 Everything sits at the top level of the repo:
 `index.html`, `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `icon-maskable.png`, `apple-touch-icon.png`, `README.md`.
 
-The whole app is in `index.html`. `sw.js` makes sure the newest version opens.
+The whole app is in `index.html`. `sw.js` makes sure the newest version opens, and saves pictures so they don't download twice.
 
 ## Turning on GitHub Pages
 Repo → **Settings** → **Pages** → Source: **Deploy from a branch** → Branch: **main**, folder **/ (root)** → Save. After a minute the app is at `https://gravyfbg.github.io/Weather-Pal/`.
@@ -26,7 +26,7 @@ Repo → **Settings** → **Pages** → Source: **Deploy from a branch** → Bra
 ## Using the radar
 - **Radar Settings** has a checkbox for each layer and a strength slider beside it. Check as many as you want.
   - **Radar:** rain and snow, the closest station up close, wind and storm height.
-  - **Future radar:** off, or 30, 60 or 90 minutes past the real radar.
+  - **Future radar:** off, or 30, 60 or 90 minutes past the real radar. It works when a rain layer is on. While it plays, the time, that part of the slider and a thin line around the map turn blue.
   - **Satellite:** photos of the land, and clouds that move with the radar.
   - **Also on the map:** warnings, storm cells, storm reports, radar stations, range rings and county lines.
 - A small **Loading radar** or **Updating radar** badge shows while new pictures come in. A rough version plays first, then it sharpens. You can keep using the map.
@@ -52,6 +52,7 @@ The same three birds live in every scene. On dry days they fly, land, sing, hop,
 ## Battery and data
 - **Settings › Get new data every** sets how often the app checks for new data: 5, 10, 15, 30 or 60 minutes. **Refresh now** checks right away. Moving the map or changing layers still loads what's needed.
 - Storm warnings follow the same schedule. Use 5 minutes when the weather is bad.
+- Pictures that never change are saved on your device by `sw.js`, so they download once: radar and clouds for 5 hours, land photos for 90 days, map pieces for 60 days. Each kind has a limit, and the oldest go first. Warnings, the forecast and the check for new radar are never saved. **Settings › Saved pictures** clears them.
 - A refresh downloads only the radar pictures the app doesn't already have. The forecast is checked at most every 15 minutes.
 - The scene draws at 20 frames a second at most, the radar at 60. Neither one draws while it's off screen.
 
@@ -62,7 +63,7 @@ The graph at the top of the forecast shows how hard rain, snow or ice may fall o
 - Radar pictures arrive every few minutes. The movement between them is estimated so it plays smoothly.
 - Rain, snow and ice colors are a best guess from temperature.
 - Clouds move between real satellite pictures, one every 10 minutes. The newest is usually 20 to 40 minutes old; after that, the clouds are a guess that keeps drifting the same way. The soft, wispy edges are drawn by the app. Snow on the ground can look like cloud.
-- Future radar and the rain graph are forecasts. They can be wrong.
+- Future radar and the rain graph take the newest radar picture and slide it the way the rain has been moving. They don't use a weather model, so they can't show storms that haven't formed yet, or rain that is growing or fading. The further ahead, the less sure.
 - **For warnings and safety decisions, rely on the National Weather Service.**
 
 ## Where the data comes from

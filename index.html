@@ -54,7 +54,7 @@ dl{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin:0}dl div{border-
 .side{display:flex;flex-direction:column;gap:6px}.side button{background:var(--over);font-family:var(--px)}
 .rbot{position:absolute;left:0;right:0;bottom:0;background:var(--deep);border-top:var(--bw) solid var(--line);padding:6px 12px max(6px,env(safe-area-inset-bottom));z-index:3;container-type:inline-size}
 .bar{display:grid;grid-template:'c b' 'r r'/minmax(0,1fr) auto;gap:2px 10px;align-items:center}.clock{grid-area:c}.trk{grid-area:r}.ctl{grid-area:b}
-@container(min-width:560px){.bar{grid-template:'c r b'/auto minmax(0,1fr) auto;gap:14px}.clock{width:104px}}
+@container(min-width:560px){.bar{grid-template:'c r b'/auto minmax(0,1fr) auto;gap:14px}.clock{width:150px}}@container(max-width:387px){#kind i{display:none}}
 .clock{display:grid;white-space:nowrap;line-height:1.15;font-variant-numeric:tabular-nums}
 #when{font:600 22px var(--px)}#kind{color:var(--dim);font-size:12px}#kind.est{color:var(--est)}#kind.proj{color:var(--acc)}
 .trk{position:relative;height:36px}
@@ -145,6 +145,17 @@ body[data-look=cute] .rg{--th:#d9601a}body[data-look=cute] .tn i{background:#d96
 #bnames{display:grid;gap:8px;margin-top:8px}.bn{display:flex;align-items:center;gap:10px}.bn input,#bname{flex:1;min-width:0;min-height:44px;padding:0 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:var(--bw) solid var(--line);border-radius:var(--r)}.bn i,#bwho i{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}#bwho{display:flex;align-items:center;gap:10px;margin:0 0 12px}
 #dset .note a{color:inherit}
 #about p{margin:0 0 10px}#log{margin-top:10px;border:var(--bw) solid var(--line);border-radius:var(--r);padding:0 12px}#log summary{min-height:44px;line-height:44px;cursor:pointer}#log h3{font-size:14px;margin:10px 0 4px}#log ul{margin:0 0 12px;padding-left:18px;color:var(--dim);font-size:14px}#log li{margin:3px 0}
+
+/* forecast time: one color on the clock, the slider and around the map */
+#when{transition:color .3s}.fc #when{color:var(--est)}
+#radar::after{content:'';position:absolute;inset:0 0 var(--rb,88px);box-shadow:inset 0 0 0 3px var(--est),inset 0 0 0 4px #0007;opacity:0;transition:opacity .4s;pointer-events:none;z-index:1}#radar.fc::after{opacity:1}
+#scrub{--p:0;--n:1;-webkit-appearance:none;appearance:none;background:none;--t:linear-gradient(90deg,var(--acc) calc(9px + (100% - 18px)*min(var(--p),var(--n))),#0000 0),linear-gradient(90deg,#0000 calc(9px + (100% - 18px)*var(--n)),var(--est) 0 calc(9px + (100% - 18px)*max(var(--p),var(--n))),#0000 0),linear-gradient(90deg,var(--line) calc(9px + (100% - 18px)*var(--n)),color-mix(in srgb,var(--est) 45%,var(--panel)) 0)}
+#scrub::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--t)}#scrub::-moz-range-track{height:8px;border-radius:4px;background:var(--t)}
+#scrub::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-5px;border-radius:50%;background:var(--acc);border:2px solid var(--panel);transition:background .3s}#scrub::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--acc);border:2px solid var(--panel)}
+.fc #scrub::-webkit-slider-thumb{background:var(--est)}.fc #scrub::-moz-range-thumb{background:var(--est)}
+#kind i{font-style:normal}body[data-look=cute] #radar::after,body[data-look=modern] #radar::after{box-shadow:inset 0 0 0 3px #62b5ff,inset 0 0 0 4px #0007}
+#ticks b{position:absolute;top:27px;transform:translateX(-50%);font:600 11px/1 var(--font);color:var(--est)}
+@container(max-width:335px){#when{font-size:18px}}
 </style></head><body data-tab="world">
 <div id="app">
 <main id="world">
@@ -178,7 +189,7 @@ body[data-look=cute] .rg{--th:#d9601a}body[data-look=cute] .tn i{background:#d96
  <section><h2>Satellite</h2><p class="note">Photos of the land, plus clouds that move along with the radar.</p><div id="sats"></div></section>
  <section><h2>Also on the map</h2><div id="ovs"></div></section>
  <section><h2>Radar history</h2><div class="seg" id="lens"></div></section>
- <section><h2>Future radar</h2><div class="seg" id="flens"></div><p class="note" style="margin:8px 0 0">A computer forecast that plays after the real radar. It can be wrong.</p></section>
+ <section><h2>Future radar</h2><div class="seg" id="flens"></div><p class="note" style="margin:8px 0 0">Plays after the real radar. It slides the newest picture the way the rain is moving, so it can't show storms that haven't formed yet. Needs Rain and snow turned on.</p></section>
  <section><h2>Motion</h2><div id="motion"></div></section>
  <section><h2>Colors</h2><div class="seg" id="pals"></div></section>
  <section><h2>Show rain and snow from</h2><div class="seg" id="mins"></div><p class="note" style="margin:8px 0 0" id="minsay"></p></section>
@@ -189,6 +200,7 @@ body[data-look=cute] .rg{--th:#d9601a}body[data-look=cute] .tn i{background:#d96
  <section><h2>Scene</h2><select id="scn" aria-label="Scene"></select><p class="note" style="margin:8px 0 0">Your real weather plays in every scene. The birds come along.</p></section>
  <section><h2>Location</h2><div id="saved"></div><br><input id="q" type="search" placeholder="Add a US city or ZIP" aria-label="Search US city or ZIP"><div id="hits" aria-live="polite"></div></section>
  <section><h2>Get new data every</h2><div class="seg" id="every"></div><p class="note" style="margin:8px 0">Longer saves battery and data. Storm warnings wait for it too, so use 5 minutes in bad weather.</p><div class="rf"><button id="now">Refresh now</button><span class="note" id="fetched"></span></div></section>
+ <section id="pics" hidden><h2>Saved pictures</h2><p class="note" style="margin:0 0 8px">Radar, clouds, land photos and the map are kept on this device so they don't download again. Old ones clear themselves out.</p><div class="rf"><button id="wipe">Clear saved pictures</button><span class="note" id="npics"></span></div></section>
  <section><h2>Units</h2><div class="seg" id="units"></div></section>
  <section><h2>Birds</h2><div id="bsnd"></div><div id="bnames"></div><p class="note" style="margin:8px 0 0">You can also tap a bird in the scene to name it.</p></section>
  <section><h2>Preview weather</h2><select id="pv" aria-label="Preview weather"></select></section>
@@ -262,7 +274,7 @@ async function rec(m){let k=0;REC.forEach((b,i)=>{if(Math.abs(b-m)<Math.abs(REC[
 const rpx=(r,x,y)=>x<0||y<0||x>=RW||y>=RH?0:r[(y|0)*RW+(x|0)];
 const rbil=(r,x,y)=>{x-=.5;y-=.5;const i=Math.floor(x),j=Math.floor(y),p=x-i,q=y-j;return(rpx(r,i,j)*(1-p)+rpx(r,i+1,j)*p)*(1-q)+(rpx(r,i,j+1)*(1-p)+rpx(r,i+1,j+1)*p)*q};
 const demoNow=()=>Math.min(70,Math.floor((Date.now()-6e4-DT0)/3e5)*5);
-function demoPlan(k){const c=demoNow(),fut=PRODS[k].future;let a=REC.filter(m=>fut?m>=c&&m<=c+S.flen*60+10:m<=c&&m>=c-S.len);if(!fut){const n=Math.ceil(a.length/19);a=a.filter((_,i)=>(a.length-1-i)%n==0)}R.meta.init=DT0;return a.map(m=>({t:DT0+m*6e4,l:'demo.'+k+'.'+m}))}
+function demoPlan(k){const c=demoNow();let a=REC.filter(m=>m<=c&&m>=c-S.len);const n=Math.ceil(a.length/19);a=a.filter((_,i)=>(a.length-1-i)%n==0);R.meta.init=DT0;return a.map(m=>({t:DT0+m*6e4,l:'demo.'+k+'.'+m}))}
 async function demoTile(url,P){dn=dn||dnoise();const M=url.match(/demo\.\w+\.(-?\d+)\/(\d+)\/(\d+)\/(\d+)/),m=+M[1],z=+M[2],tx=+M[3],ty=+M[4],r=await rec(m);await new Promise(r=>setTimeout(r));
  const h=dc(),[hx,hy]=merc(h.lon,h.lat).map(v=>v*32768),k=2**(7-z),ns=Math.max(1,Math.min(4,Math.round(k))),o=P.rgb?new Uint8ClampedArray(262144):new Uint8Array(65536);
  const site=P.rgb=='vel'&&siteNow(),[sx,sy]=site?merc(site.lon,site.lat).map((v,i)=>v*32768-(i?hy:hx)):[0,0];
@@ -354,7 +366,7 @@ const PRODS={
  mrms:{name:'Rain and snow',desc:'Every US radar blended, with false echoes removed. New picture every 2 minutes.',ramp:RAMP_MRMS,max:7},
  n0b:{name:'Closest station, sharpest detail',desc:'One radar at full resolution. Best for looking inside a storm.',ramp:RAMP_N0Q,max:10,site:1},
  eet:{name:'Storm height',desc:'How tall the clouds reach. Taller storms are usually stronger.',max:7,rgb:'top'},
- hrrr:{name:'Future radar',desc:'A computer forecast that plays after the real radar. It can be wrong.',ramp:RAMP_N0Q,max:6,future:1}};
+ hrrr:{name:'Future radar',desc:'The real radar, slid along the way it is moving.',max:7,future:1}};
 const SATS=['land','geo']; // drawn in this order, bottom to top
 const ORDER=['hrrr','eet','mrms','n0b'];
 const SNOW=[[-10,'2f5fc400'],[5,'2f5fc4'],[15,'3f8cf0'],[25,'7cc4ff'],[35,'c8ecff'],[45,'ffffff']],ICE=[[-10,'8a2f7a00'],[5,'8a2f7a'],[15,'c23f9e'],[25,'f060b8'],[35,'ff9bd2'],[50,'ffe6f4']];
@@ -394,18 +406,18 @@ async function plan(p){if(DEMO)return demoPlan(p);const now=Date.now(),mk=(t,l)=
  if(p=='mrms'){const m=await get(IEM+'/data/gis/images/4326/mrms/lcref.json?_='+(now/6e4|0)),T=Date.parse(m.meta.end_valid),st={30:2,60:4,120:8,180:12}[S.len]||4;return grid(T,S.len,st).map(t=>mk(t,'mrms::lcref-'+stamp(t)))}
  if(p=='eet'){const m=await get(IEM+'/data/gis/images/4326/USCOMP/n0q_0.json?_='+(now/6e4|0)),T=Date.parse(m.meta.valid);R.meta.quorum=m.meta.radar_quorum;
   return Array.from({length:12},(_,i)=>{const a=55-i*5;return mk(T-a*6e4,'nexrad-eet'+(a?'-m'+String(a).padStart(2,'0')+'m':''))})}
- if(p=='hrrr'){const m=await get(IEM+'/data/gis/images/4326/hrrr/refd_1080.json?_='+(now/3e5|0)),T=Date.parse(m.model_init_utc),h=S.flen,st=15,f0=Math.floor((now-T)/9e5)*15;R.meta.init=T;const o=[];for(let f=f0;f<=Math.min(1080,f0+h*60+15);f+=st)o.push(mk(T+f*6e4,`hrrr::REFD-F${String(f).padStart(4,'0')}-${stamp(T)}`));return o}
  const s=siteNow();if(!s)throw Error('No radar station found');const q=p.toUpperCase(),iso=t=>new Date(t).toISOString().slice(0,16)+'Z';
  const j=await get(`${IEM}/json/radar.py?operation=list&radar=${s.id}&product=${q}&start=${iso(now-(S.len+12)*6e4)}&end=${iso(now+6e4)}`);
  let a=j.scans.map(x=>Date.parse(x.ts.replace(/Z?$/,'Z')));if(!a.length)throw Error(s.id+' has no recent scans');const g=S.len/18*6e4;a=a.filter((t,i)=>i==a.length-1||!i||Math.floor(t/g)!=Math.floor(a[i-1]/g));return a.map(t=>mk(t,`ridge::${s.id}-${q}-${stamp(t)}`))}
 function siteNow(){const L=R.sites.filter(s=>s.type=='NEXRAD');if(S.site!='auto'){const s=R.sites.find(s=>s.id==S.site);if(s)return s}const c=home||(R.map?{lat:R.map.getCenter().lat,lon:R.map.getCenter().lng}:null);return c&&L.length?L.reduce((a,b)=>dist(c,a)<dist(c,b)?a:b):null}
 function region(P){const b=R.map.getBounds(),[x0,y0]=merc(b.getWest(),Math.min(80,b.getNorth())),[x1,y1]=merc(b.getEast(),Math.max(-80,b.getSouth()));
- let z=clamp(Math.round(R.map.getZoom()+1.1),3,P.max),r;for(;;z--){const n=2**z;r={z,x0:Math.max(0,Math.floor(x0*n)),y0:Math.max(0,Math.floor(y0*n)),x1:Math.min(n-1,Math.floor(x1*n)),y1:Math.min(n-1,Math.floor(y1*n))};r.nx=r.x1-r.x0+1;r.ny=r.y1-r.y0+1;if(r.nx*r.ny<=16||z<=3)break}
+ const m=on('hrrr')&&!P.rgb?.0024*S.flen:0,X0=x0-m,Y0=y0-m,X1=x1+m,Y1=y1+m; // about 45 miles per hour looked ahead, so rain has somewhere to come from
+ let z=clamp(Math.round(R.map.getZoom()+1.1),3,P.max),r;for(;;z--){const n=2**z;r={z,x0:Math.max(0,Math.floor(X0*n)),y0:Math.max(0,Math.floor(Y0*n)),x1:Math.min(n-1,Math.floor(X1*n)),y1:Math.min(n-1,Math.floor(Y1*n))};r.nx=r.x1-r.x0+1;r.ny=r.y1-r.y0+1;if(r.nx*r.ny<=(m?20:16)||z<=3)break}
  // zoomed far in, one tile covers the screen: load neighbors on the closest sides up to 3 across, so motion tracking has something to follow
  for(const[p,c,v0,v1]of[['x0','nx',x0,x1],['y0','ny',y0,y1]]){const n=2**r.z;while(r[c]<3){if(v0*n-r[p]<r[p]+r[c]-v1*n)r[p]--;r[c]++}r[p]=Math.max(0,r[p])}
  const n=2**r.z;r.box=[r.x0/n,r.y0/n,r.nx/n,r.ny/n];r.view=[x0,y0,x1,y1];return r}
 const covers=(r,v)=>v[0]>=r.box[0]&&v[1]>=r.box[1]&&v[2]<=r.box[0]+r.box[2]&&v[3]<=r.box[1]+r.box[3];
-function loadRadar(force){if(!R.map||!R.ready)return;windLoad();for(const k in PRODS){if(on(k))loadLayer(k,force);else if(R.L[k])drop(k)}if(!ORDER.some(on))retime();head()}
+function loadRadar(force){if(!R.map||!R.ready)return;windLoad();for(const k in PRODS){if(k=='hrrr')continue;if(on(k))loadLayer(k,force);else if(R.L[k])drop(k)}ahead();if(!ORDER.some(k=>k!='hrrr'&&on(k)))retime();head()}
 function drop(k){const l=R.L[k];l.gen=-1;if(l.set)(R.trash=R.trash||[]).push(l.set);delete R.L[k];progress();retime();nowcast();R.map.triggerRepaint()}
 function progress(){let d=0,n=0;for(const k in R.L){const l=R.L[k];if(l.pend){d+=l.done;n+=l.tot}}$('#bar').style.width=n?d/n*100+'%':0;busy(n>0||R.checks>0||Object.values(R.L).some(l=>l.ask))}
 // the loading badge: waits a moment so quick checks do not blink, keeps one steady wording, never takes taps
@@ -415,7 +427,7 @@ function busy(v){if(v==busyOn)return;busyOn=v;clearTimeout(busyT);const b=$('#bu
  else busyT=setTimeout(()=>{b.hidden=true},b.hidden?0:Math.max(0,700-(Date.now()-busyAt)))}
 // a rough version of the same view: just the tiles on screen, at half or a quarter of the detail
 function rough(r){const[x0,y0,x1,y1]=r.view;for(let z=r.z-1;z>=Math.max(3,r.z-2);z--){const n=2**z,f=v=>clamp(Math.floor(v*n),0,n-1),o={z,x0:f(x0),y0:f(y0)};o.nx=f(x1)-o.x0+1;o.ny=f(y1)-o.y0+1;if(o.nx*o.ny>4)continue;o.box=[o.x0/n,o.y0/n,o.nx/n,o.ny/n];o.view=r.view;return o.nx*o.ny*2<=r.nx*r.ny?o:null}return null}
-async function loadLayer(k,force){const l=R.L[k]||(R.L[k]={gen:0,done:0,tot:0,err:''}),P=PRODS[k],r=region(P),base=(P.future?S.flen:S.len)+'|'+(P.site?(siteNow()||{}).id:'')+(DEMO&&home?home.lat:''),cur=l.pend||l.set,near=q=>q&&q.base==base&&covers(q.r,r.view),fits=q=>near(q)&&(q.r.z==r.z||q.r.z==r.z+1),same=fits(cur);
+async function loadLayer(k,force){const l=R.L[k]||(R.L[k]={gen:0,done:0,tot:0,err:''}),P=PRODS[k],r=region(P),base=S.len+'|'+(P.site?(siteNow()||{}).id:'')+(DEMO&&home?home.lat:''),cur=l.pend||l.set,near=q=>q&&q.base==base&&covers(q.r,r.view),fits=q=>near(q)&&(q.r.z==r.z||q.r.z==r.z+1),same=fits(cur);
  // zoomed or scrolled back to somewhere already loaded: show it right away, then only fetch what is new
  if(!force&&!same){const done=[l.set,...(l.kept||[])].filter(q=>near(q)&&!q.low&&q.flows.length),q=done.find(fits),any=done.sort((a,b)=>b.r.z-a.r.z)[0];
   if(q){l.gen++;l.pend=null;l.ask=0;l.err='';if(q!=l.set)swap(l,q);progress();nowcast();if(q.last<(l.newest||0))loadLayer(k,true);return}
@@ -447,7 +459,7 @@ function steady(F){const n=F.length,o=F.map((f,i)=>{const u=new Float32Array(f.u
 // finished views are kept for a while, newest first, up to about 90 MB a layer
 function keepView(l,s){const o=l.set;l.kept=(l.kept||[]).filter(q=>q!=s&&q!=o&&!(q.base==s.base&&q.r.z==s.r.z&&covers(s.r,[q.r.box[0],q.r.box[1],q.r.box[0]+q.r.box[2],q.r.box[1]+q.r.box[3]])));if(o&&o!=s&&!o.low&&o.flows.length&&o.r!=s.r)l.kept.unshift(o);
  let n=0;l.kept=l.kept.filter(q=>q.base==s.base&&(n+=q.W*q.H*q.frames.length*(q.P.rgb?5:1))<9e7)}
-function swap(l,s){keepView(l,s);if(l.set){s.ty=s.ty||(l.set.r==s.r?l.set.ty:null);(R.trash=R.trash||[]).push(l.set)}l.set=s;retime();legend();head();R.map.triggerRepaint()}
+function swap(l,s){keepView(l,s);if(l.set){s.ty=s.ty||(l.set.r==s.r?l.set.ty:null);(R.trash=R.trash||[]).push(l.set)}l.set=s;retime();legend();head();ahead();R.map.triggerRepaint()}
 const PROJ=30;
 // The timeline: real scans (plus the projection) first, then the computer forecast.
 // Each part gets its own share of the slider, since the forecast covers many more hours.
@@ -500,6 +512,7 @@ function rainGraph(q,k,title,say){const n=q?Math.min(30,q.length-1):0,sm=i=>{let
  const tk=[5,10,15,20,25].map(m=>`<path class="ax" d="M${m*10} 102v5"/>`).join('');
  const th=q&&tempLine(n);return`<div class="rh"><h2>${title}</h2><span>Next 30 min</span></div><div class="rg ${k}" role="img" aria-label="${say}"><div class="tp">${th?th.tags:''}</div><div class="pl"><svg viewBox="0 0 300 102" preserveAspectRatio="none"><path class="gl" d="M0 34H300"/><path class="gl" d="M0 68H300"/><path class="ax" d="M0 102H300"/>${tk}${q?`<path class="ar" d="${p}L${n*10} 102L0 102Z"/><path class="ln" d="${p}"/>`:''}${th?th.svg:''}</svg>${th?th.pts:''}${q?'':`<b>${say}</b>`}</div><div class="yl"><span>Heavy</span><span>Moderate</span><span>Light</span></div><div class="xl"><span style="left:0">Now</span><span style="left:33.33%">10</span><span style="left:66.67%">20</span><span style="left:100%">30 min</span></div></div>${th?`<p class="note tn"><i></i>Temperature${th.note?'. '+th.note:''}</p>`:''}`}
 // slide the newest scan along its motion to estimate what falls at home, minute by minute
+// slides exactly like the future radar, so the two always agree
 function nowcast(){const box=$('#nowcast'),s=prim(),out=(q,k,title,say)=>{const h=rainGraph(q,k,title,say);if(box._h!==h){box._h=h;box.innerHTML=h;wgStart()}scene()},blank=say=>out(null,'rain','Rain and snow',say),draw=(q,k)=>{const name={rain:'Rain',snow:'Snow',ice:'Ice'}[k],top=Math.max(...q),a=q.findIndex(w=>w>=START[k]);
   out(q,k,(a<0?'Rain and snow':name)+'',a<0?'Nothing expected in the next 30 minutes':`${WORDS[level(top,k)]} ${k} at most, ${a?`starting in about ${a} minutes`:'falling now'}`)},
   // radar busy or scrolled away: keep using the last reading for home while it still reaches far enough ahead
@@ -507,7 +520,7 @@ function nowcast(){const box=$('#nowcast'),s=prim(),out=(q,k,title,say)=>{const 
  const lay=['mrms','n0b'].filter(on),wait=lay.some(k=>R.L[k]&&(R.L[k].ask||R.L[k].pend)&&!R.L[k].err);
  if(typeof canMap!='undefined'&&!canMap)return blank('Needs the radar');if(!home)return blank('Waiting for your location');if(!lay.length)return blank('Turn on Rain and snow in Radar Settings');if(!s||!s.flows.length)return kept()||blank(wait||!R.ready?'Loading':'Radar did not load');
  const[x,y]=merc(home.lon,home.lat),u=(x-s.r.box[0])/s.r.box[2],v=(y-s.r.box[1])/s.r.box[3];if(u<.02||v<.02||u>.98||v>.98)return kept()||blank(wait?'Loading':'Tap My Location on the radar to update');
- const L=s.frames[s.frames.length-1],f=s.flows[s.flows.length-1],d=flowAt(f,u,v),age=Math.max(0,(Date.now()-L.t)/6e4),wet=m=>{let n=0,p=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const q=pix(s,L,u-d[0]*m/f.dt+i/s.W,v-d[1]*m/f.dt+j/s.H);if(q<0)return null;n++;p+=dbz(q)}return p/n};
+ const L=s.frames[s.frames.length-1],mo=motion(s),age=Math.max(0,(Date.now()-L.t)/6e4),wet=m=>{const[a,b]=trace(mo,u,v,m);let n=0,p=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const q=pix(s,L,a+i/s.W,b+j/s.H);if(q<0)return null;n++;p+=dbz(q)}return p/n};
  if(age>30)return blank('Radar is over 30 minutes old');
  // minute by minute from the moment of the scan, a bit past what the graph shows
  const all=[];for(let m=0;m<=age+46;m++){const w=wet(m);if(w==null)break;all.push(w)}const k=typeAt(s,u,v,Date.now()),q=all.slice(Math.round(age),Math.round(age)+32);if(q.length<3)return kept()||blank(wait?'Loading':'Tap My Location on the radar to update');
@@ -558,12 +571,14 @@ function tick(n){requestAnimationFrame(tick);const dt=Math.min(100,n-lastTick);l
   R.t=toT(R.p);R.map.triggerRepaint()}
  else if(R.fade!=1){R.fade=1;R.map.triggerRepaint()}
  clock()}
-function marks(){const t=$('#ticks');t.textContent='';if(!D)return;const add=(x,c)=>{const i=el('i',null,c);i.style.left=x*100+'%';t.append(i)},P=prim()||(sets().find(([,s])=>!s.P.future)||[])[1],f=on('hrrr')&&R.L.hrrr&&R.L.hrrr.set;if(P)for(const q of P.frames)add(toP(q.t));if(f)for(const q of f.frames)if((q.t>D.b||!D.cut)&&q.t<=D.c)add(toP(q.t),'f');if(D.b>D.n){const u=el('u'),l=toP(D.n);u.style.left=l*100+'%';u.style.width=(toP(D.b)-l)*100+'%';t.append(u)}}
+function marks(){const t=$('#ticks');t.textContent='';if(!D)return;if(D.cut&&D.cut<1){const b=el('b','Now');b.style.left=D.cut*100+'%';t.append(b)}const add=(x,c)=>{const i=el('i',null,c);i.style.left=x*100+'%';t.append(i)},P=prim()||(sets().find(([,s])=>!s.P.future)||[])[1],f=on('hrrr')&&R.L.hrrr&&R.L.hrrr.set;if(P)for(const q of P.frames)add(toP(q.t));if(f)for(const q of f.frames)if((q.t>D.b||!D.cut)&&q.t<=D.c)add(toP(q.t),'f');if(D.b>D.n){const u=el('u'),l=toP(D.n);u.style.left=l*100+'%';u.style.width=(toP(D.b)-l)*100+'%';t.append(u)}}
 // steady wording: it only changes when playback crosses from past to estimate to forecast
-function clock(){if(!D){put('#when','--');put('#kind',!ORDER.some(on)?'No radar layer on':ORDER.some(k=>R.L[k]&&R.L[k].err)?'Radar did not load':'Waiting for radar');return}const q=R.play&&!R.drag?3e5:6e4;put('#when',hm(Math.round(R.t/q)*q));if(!R.drag)$('#scrub').value=R.p*1000;
- const k=D.sky?'Clouds':R.t>D.b||!D.cut?'Forecast':R.t>D.n+6e4?'Estimate':DEMO?'Recorded radar':'Radar';put('#kind',k);$('#kind').className=k[0]=='E'?'proj':k[0]=='F'?'est':''}
-function head(){if(!R.map){put('#prod',window.maplibregl?'<b>No radar on this browser</b><small>It needs 3D graphics (WebGL 2) turned on</small>':'<b>Radar did not load</b><small>Reload the page to try again</small>');return}const n=ORDER.filter(on).reverse(),m=n.includes('mrms')?'mrms':n[0],L=n.map(k=>R.L[k]).filter(Boolean),e=L.find(l=>l.err),s=prim()||(sets()[0]||[])[1],st=n.some(k=>PRODS[k].site)&&siteNow(),x=n.filter(k=>k!='hrrr').length-1+SATS.filter(on).length+(on('wind')?1:0);
- put('#prod',`<b>${esc(m?PRODS[m].name:SATS.some(on)?'Satellite':'No layers on')}${m&&x>0?` +${x}`:''}</b><small>${DEMO?'Recorded storm. ':''}${e?esc(e.err)+'. Tap to change.':!m?'Tap to add radar':!s?'Loading':s.P.future?'Forecast made at '+hm(R.meta.init):'Updated '+Math.max(0,Math.round((Date.now()-s.frames[s.frames.length-1].t)/6e4))+' min ago'}${st?'. Station: '+esc(st.name):''}</small>`)}
+function clock(){if(!D){$('#radar').classList.remove('fc');put('#when','--');put('#kind',!ORDER.some(k=>k!='hrrr'&&on(k))?'No radar layer on':ORDER.some(k=>R.L[k]&&R.L[k].err)?'Radar did not load':'Waiting for radar');return}const q=R.play&&!R.drag?3e5:6e4;put('#when',hm(Math.round(R.t/q)*q));if(!R.drag)$('#scrub').value=R.p*1000;
+ // everything that says "this has not happened yet" uses one color: the time, the slider and a thin line around the map
+ const fc=!D.sky&&(R.t>D.b||!D.cut),st=R.play&&!R.drag?5:1,am=fc?Math.round((R.t-Date.now())/6e4/st)*st:0;$('#scrub').style.setProperty('--p',R.p.toFixed(4));$('#scrub').style.setProperty('--n',D.cut);$('#radar').classList.toggle('fc',fc);
+ const k=D.sky?'Clouds':R.t>D.b||!D.cut?(am>0?`<i>Forecast, </i>${am} min ahead`:'Forecast, now'):R.t>D.n+6e4?'Estimate':DEMO?'Recorded radar':'Radar';put('#kind',k);$('#kind').className=fc?'est':k[0]=='E'?'proj':''}
+function head(){if(!R.map){put('#prod',window.maplibregl?'<b>No radar on this browser</b><small>It needs 3D graphics (WebGL 2) turned on</small>':'<b>Radar did not load</b><small>Reload the page to try again</small>');return}const n=ORDER.filter(k=>k!='hrrr'&&on(k)).reverse(),m=n.includes('mrms')?'mrms':n[0],L=n.map(k=>R.L[k]).filter(Boolean),e=L.find(l=>l.err),s=prim()||(sets()[0]||[])[1],st=n.some(k=>PRODS[k].site)&&siteNow(),x=n.filter(k=>k!='hrrr').length-1+SATS.filter(on).length+(on('wind')?1:0);
+ put('#prod',`<b>${esc(m?PRODS[m].name:SATS.some(on)?'Satellite':'No layers on')}${m&&x>0?` +${x}`:''}</b><small>${DEMO?'Recorded storm. ':''}${e?esc(e.err)+'. Tap to change.':!m?'Tap to add radar':!s?'Loading':s.P.future?'Loading':'Updated '+Math.max(0,Math.round((Date.now()-s.frames[s.frames.length-1].t)/6e4))+' min ago'}${st?'. Station: '+esc(st.name):''}</small>`)}
 setInterval(head,2e4);
 const TOP=[[0,[60,130,220]],[80,[0,220,60]],[150,[0,110,30]],[200,[240,210,40]],[255,[230,30,30]]];
 function legend(){const L=$('#legend');L.textContent='';const row=(name,words,px)=>{const r=el('div',`<span>${name}</span><div><canvas width="256" height="1"></canvas><p>${words.map(w=>`<i>${w}</i>`).join('')}</p></div>`,'lr'),c=r.querySelector('canvas').getContext('2d'),I=c.createImageData(256,1);for(let i=0;i<256;i++)I.data.set(px(i),i*4);c.putImageData(I,0,0);L.append(r)};
@@ -572,6 +587,38 @@ function legend(){const L=$('#legend');L.textContent='';const row=(name,words,px
  const grad=st=>i=>{let k=0;while(k<3&&st[k+1][0]<=i)k++;const f=(i-st[k][0])/(st[k+1][0]-st[k][0]);return[...st[k][1].map((c,j)=>c+(st[k+1][1][j]-c)*f),255]};
  if(on('eet'))row('Height',['Low','Medium','Tall','Very tall'],grad(TOP))}
 function stepTo(d){R.play=false;playIcon();if(!D)return;const T=new Set,P=prim()||(sets().find(([,s])=>!s.P.future)||[])[1],f=on('hrrr')&&R.L.hrrr&&R.L.hrrr.set;if(P)P.frames.forEach(q=>T.add(q.t));if(D.b>D.n)for(let i=10;i<=PROJ;i+=10)T.add(D.n+i*6e4);if(f)f.frames.forEach(q=>(q.t>D.b||!D.cut)&&q.t<=D.c&&T.add(q.t));if(D.sky)Cl.set.frames.forEach(q=>T.add(q.t));const A=[...T].sort((a,b)=>a-b);R.hold=0;R.t=d>0?A.find(t=>t>R.t+1e3)??A[0]:A.reverse().find(t=>t<R.t-1e3)??A[0];R.p=toP(R.t);R.map.triggerRepaint()}
+
+// ---------- future radar ----------
+// Starts from the newest real radar picture and slides it along the way the rain has been moving, so what plays after
+// "now" always matches what was on screen. It used to be a national computer model, which often put rain where there was none.
+// It cannot know about storms that have not formed yet.
+// how the rain is moving, in map widths per minute: the last few scans together, smoothed, trusting rainy spots most
+function motion(s){if(s.mo)return s.mo;const F=s.flows.slice(-5),{gw,gh}=F[F.length-1],n=gw*gh,u=new Float32Array(n),v=new Float32Array(n),c=new Float32Array(n),px=s.frames[s.frames.length-1].sc;
+ let W=0;F.forEach((f,k)=>{const w=k+1;W+=w;for(let i=0;i<n;i++){u[i]+=f.u[i]/f.dt*w;v[i]+=f.v[i]/f.dt*w}});
+ for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){let q=0;const x0=x*s.W/gw|0,x1=(x+1)*s.W/gw|0,y0=y*s.H/gh|0,y1=(y+1)*s.H/gh|0;for(let j=y0;j<y1;j+=4)for(let i=x0;i<x1;i+=4)q+=Math.max(0,px[j*s.W+i]-84);c[y*gw+x]=.02+q/((y1-y0)*(x1-x0)/16)/20;const i=y*gw+x;u[i]/=W;v[i]/=W}
+ const R=Math.max(3,Math.round(gw/s.r.nx*.6)),U=new Float32Array(n),V=new Float32Array(n);
+ for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){let a=0,b=0,m=0;for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=gw||Y>=gh)continue;const k=Y*gw+X,w=c[k]*Math.exp(-2*(i*i+j*j)/(R*R));a+=u[k]*w;b+=v[k]*w;m+=w}U[y*gw+x]=a/m;V[y*gw+x]=b/m}
+ return s.mo={u:U,v:V,gw,gh}}
+// where the rain now at a spot was m minutes earlier. Small steps, so it can follow a curve
+function trace(mo,u,v,m){for(let k=Math.max(1,Math.ceil(m/15)),h=m/k;k>0;k--){const d=flowAt(mo,clamp(u,0,1),clamp(v,0,1));u-=d[0]*h;v-=d[1]*h}return[u,v]}
+// quick blur, for detail too small to trust that far ahead
+function soften(a,W,H,r){if(r<1)return a;const b=new Uint8Array(a.length),o=new Uint8Array(a.length),n=2*r+1;
+ for(let y=0;y<H;y++){let q=0;const l=y*W;for(let x=-r;x<=r;x++)q+=a[l+clamp(x,0,W-1)];for(let x=0;x<W;x++){b[l+x]=q/n;q+=a[l+Math.min(W-1,x+r+1)]-a[l+Math.max(0,x-r)]}}
+ for(let x=0;x<W;x++){let q=0;for(let y=-r;y<=r;y++)q+=b[clamp(y,0,H-1)*W+x];for(let y=0;y<H;y++){o[y*W+x]=q/n;q+=b[Math.min(H-1,y+r+1)*W+x]-b[Math.max(0,y-r)*W+x]}}return o}
+const softAt=(s,m)=>{const mi=24900*s.r.box[2]*Math.cos(unmerc(.5,s.r.box[1]+s.r.box[3]/2)[1]*Math.PI/180)/s.W;return Math.round(Math.max(0,m-10)/80*2.2/mi)};
+// works in slices of a few thousandths of a second, so playback stays smooth
+const breathe=()=>new Promise(r=>setTimeout(r));
+async function slideTo(s,m){const mo=motion(s),{W,H}=s,a=soften(s.frames[s.frames.length-1].px,W,H,softAt(s,m)),o=new Uint8Array(W*H),N=16,cw=Math.ceil(W/N)+1,ch=Math.ceil(H/N)+1,X=new Float32Array(cw*ch),Y=new Float32Array(cw*ch);
+ for(let j=0;j<ch;j++)for(let i=0;i<cw;i++){const[p,q]=trace(mo,(i*N+.5)/W,(j*N+.5)/H,m);X[j*cw+i]=p*W-.5;Y[j*cw+i]=q*H-.5}
+ let t0=performance.now();for(let y=0;y<H;y++){if(!(y&7)&&performance.now()-t0>6){await breathe();t0=performance.now()}const j=y/N|0,q=y/N-j;for(let x=0;x<W;x++){const i=x/N|0,p=x/N-i,k=j*cw+i,g=A=>(A[k]*(1-p)+A[k+1]*p)*(1-q)+(A[k+cw]*(1-p)+A[k+cw+1]*p)*q,fx=g(X),fy=g(Y);if(fx<0||fy<0||fx>=W-1||fy>=H-1)continue;const a0=fx|0,b0=fy|0,e=fx-a0,f=fy-b0,z=b0*W+a0;o[y*W+x]=(a[z]*(1-e)+a[z+1]*e)*(1-f)+(a[z+W]*(1-e)+a[z+W+1]*e)*f}}
+ return o}
+let aheadGen=0;
+async function ahead(){const g=++aheadGen,s=on('hrrr')&&prim(),l=R.L.hrrr;if(!s||!s.flows.length){if(l&&(!on('hrrr')||!s))drop('hrrr');return}
+ const L=s.frames[s.frames.length-1],end=(Date.now()-L.t)/6e4+S.flen*60;if(end>S.flen*60+45){if(l)drop('hrrr');return} // radar too old to build on
+ if(l&&l.set&&l.set.from==s&&l.set.need==S.flen&&l.set.last>=Date.now()+S.flen*36e5)return;
+ const mo=motion(s),st=15,f=[L],flows=[];for(let m=st;m<end+10+st;m+=st){await breathe();if(g!=aheadGen)return;const px=await slideTo(s,m);if(g!=aheadGen)return;f.push({t:L.t+m*6e4,px,sc:px});flows.push({gw:mo.gw,gh:mo.gh,u:mo.u.map(x=>x*st),v:mo.v.map(x=>x*st),dt:st})}
+ const set={P:PRODS.hrrr,base:s.base,r:s.r,W:s.W,H:s.H,from:s,need:S.flen,last:f[f.length-1].t,frames:f,flows,get ty(){return s.ty}},o=R.L.hrrr;if(o&&o.set)(R.trash=R.trash||[]).push(o.set);
+ R.L.hrrr={gen:0,done:0,tot:0,err:'',set};retime();legend();head();R.map.triggerRepaint()}
 
 // ---------- clouds ----------
 // Plain white clouds with everything else see-through, so the land photo stays sharp underneath.
@@ -641,7 +688,9 @@ async function cloudUpdate(){const v=cloudView(),zoom=R.map.getZoom(),key=[fetch
   // Extra room on every side: clouds can blow in from about 90 miles away, and small moves need nothing new.
   // The same area is kept across refreshes, so only the newest picture has to be downloaded.
   let box=b&&v[0]>=b[0]&&v[1]>=b[1]&&v[2]<=b[0]+b[2]&&v[3]<=b[1]+b[3]&&Math.abs(zoom-Cl.zoom)<.8?b:null;const lat=unmerc(.5,(v[1]+v[3])/2)[1],km=WORLD/1e3*Math.cos(lat*Math.PI/180);
-  if(!box){const px=Math.max((v[2]-v[0])*.22,150/km),py=Math.max((v[3]-v[1])*.22,150/km);box=[Math.max(0,v[0]-px),Math.max(0,v[1]-py)];box[2]=Math.min(1,v[2]+px)-box[0];box[3]=Math.min(1,v[3]+py)-box[1]}
+  if(!box){const px=Math.max((v[2]-v[0])*.22,150/km),py=Math.max((v[3]-v[1])*.22,150/km);box=[Math.max(0,v[0]-px),Math.max(0,v[1]-py)];box[2]=Math.min(1,v[2]+px)-box[0];box[3]=Math.min(1,v[3]+py)-box[1];
+   // snapped to a coarse grid, so opening the app a few steps away asks for the very same pictures and finds them saved
+   const g=2**Math.floor(Math.log2(Math.min(box[2],box[3])/6)),X0=Math.floor(box[0]/g)*g,Y0=Math.floor(box[1]/g)*g;box=[X0,Y0,Math.min(1,Math.ceil((box[0]+box[2])/g)*g)-X0,Math.min(1,Math.ceil((box[1]+box[3])/g)*g)-Y0]}
   const big=Math.min(768,Math.max(box[2],box[3])*km)/Math.max(box[2],box[3]),W=Math.round(box[2]*big),H=Math.round(box[3]*big),mk=f=>({box,W,H,wild:.12,frames:f,flows:[]});
   Object.assign(Cl,{key,box,zoom});
   try{const T=await cloudTimes(),one=async t=>({t:t+18e4,a:await cloudPic(t,box,W,H)});if(stale())return;
@@ -1284,7 +1333,7 @@ function buildLayers(){const act=document.activeElement,keepAt=$('#dlay').scroll
  const say=()=>$('#minsay').textContent={0:'Includes faint specks that often never reach the ground, and some false echoes.',10:'Hides faint specks. Best for most days.',26:'Hides drizzle and light rain. Most snow is weak on radar, so this hides a lot of it too.'}[S.min];
  seg($('#mins'),[[0,'Everything'],[10,'Light'],[26,'Steady']],()=>S.min,v=>{S.min=v;save();say();R.map.triggerRepaint()});say();$('#dlay').scrollTop=keepAt}
 function ago(){const m=Math.round((Date.now()-fetchedAt)/6e4);$('#fetched').textContent=DEMO?'The demo has no live data.':busyOn?'Checking for new data.':m<1?'Checked just now.':`Last checked ${m} min ago.`}
-function buildSet(){const b=$('#saved');b.textContent='';b.append(opt('radio','loc','Use my current location',DEMO?'Works on the live site. The demo uses Nashville.':'Your browser will ask for permission',S.loc=='gps',()=>{S.loc='gps';save();locate()}));
+function buildSet(){picCount();const b=$('#saved');b.textContent='';b.append(opt('radio','loc','Use my current location',DEMO?'Works on the live site. The demo uses Nashville.':'Your browser will ask for permission',S.loc=='gps',()=>{S.loc='gps';save();locate()}));
  S.saved.forEach((c,i)=>{const o=opt('radio','loc',c.name,'',S.loc===i,()=>{S.loc=i;save();locate()}),x=el('button','Remove');x.style.marginLeft='auto';x.setAttribute('aria-label','Remove '+c.name);x.onclick=e=>{e.preventDefault();S.saved.splice(i,1);const was=S.loc;if(was===i)S.loc='gps';else if(typeof was=='number'&&was>i)S.loc--;save();buildSet();if(was===i)locate()};o.append(x);b.append(o)});
  const sc=$('#scn');sc.innerHTML=Object.entries(PLACES).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'<option value="auto">Surprise me (changes every hour)</option>';sc.value=S.place||'home';sc.onchange=()=>{S.place=sc.value;save();scene()};
  $('#bnames').replaceChildren(...BIRDS.map(([n,c],i)=>{const o=el('label',`<i style="background:${c}"></i><input type="text" maxlength="12" autocomplete="off" aria-label="${n} name" placeholder="${n}">`,'bn'),f=o.lastChild;f.value=(S.birds||[])[i]||'';f.oninput=()=>setName(i,f.value);return o}));
@@ -1328,6 +1377,7 @@ const due=()=>{if(!document.hidden&&Date.now()>=nextAt)refreshAll()};setInterval
 
 // newest first: add an entry on top for every release, the version number comes from it
 const UPDATES=[
+['2.10','December 29, 2026',['Future radar now continues from the real radar instead of using a separate computer forecast','Forecast time is marked in blue on the clock, the slider and around the map','Radar, clouds, land photos and the map are saved on your device, so they load faster and use less data']],
 ['2.9','December 28, 2026',['About section with this list of updates']],
 ['2.8','December 28, 2026',['Five new scenes: City, Rooftops, Forest, Cave and Ocean','Birds sing, hop, peck, chase each other, talk about the forecast and sleep at night','Birds can be named','Bird sounds, off until you turn them on']],
 ['2.7','December 28, 2026',['Rain graph shows a temperature every 5 minutes','Radar speeds go in order: 0.5x, 1x, 2x, 4x']],
@@ -1346,5 +1396,9 @@ const UPDATES=[
 const VERSION=UPDATES[0][0]+', '+UPDATES[0][1];$('#ver').textContent=VERSION;
 for(const[v,d,l]of UPDATES){const u=el('ul');for(const t of l)u.append(el('li',t));$('#logs').append(el('h3',`${v}, ${d}`),u)}
 $('#reload').onclick=()=>location.reload();if(DEMO)$('#reload').hidden=true;
+// pictures saved by sw.js
+const picNames=async()=>(await caches.keys()).filter(n=>n.startsWith('weather-pal-pics-'));
+async function picCount(){if(DEMO||!self.caches||!navigator.serviceWorker)return;try{let n=0;for(const k of await picNames())n+=(await(await caches.open(k)).keys()).length;$('#npics').textContent=n?n.toLocaleString()+' saved':'Nothing saved yet';$('#pics').hidden=false}catch{}}
+$('#wipe').onclick=async()=>{try{for(const k of await picNames())await caches.delete(k)}catch{}picCount()};
 if('serviceWorker'in navigator&&isSecureContext&&!DEMO)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 </script></body></html>
