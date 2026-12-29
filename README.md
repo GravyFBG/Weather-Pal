@@ -40,8 +40,14 @@ Repo → **Settings** → **Pages** → Source: **Deploy from a branch** → Bra
 ## Is it raining right now?
 The scene and the words under the temperature follow the radar right over you, not the forecast. If the radar is borderline, you see a few drops instead of a downpour, and the nearest weather station breaks the tie when its report is recent. Small changes have to last a minute and a half before the scene switches. Radar runs a few minutes behind and rain takes time to fall, so expect it to be off by a few minutes. **5 min** in **Settings** is the most accurate.
 
-## The birds
-When it's dry out, birds fly over the scene, and high wind makes them nervous. In rain, snow, fog or at night they hide in the trees and only their comments show. During a real warning they only say **!**. **Settings** can preview any weather, including a windy day.
+## Scenes and birds
+Pick a scene in **Settings**: Home, City, Rooftops, Forest, Cave or Ocean. **Surprise me** changes it every hour. Your real weather, sun and season play in all of them.
+
+The same three birds live in every scene. On dry days they fly, land, sing, hop, peck, preen and chase each other. About every 30 seconds two of them talk, about the real forecast, where they are, or where they just were. High wind makes them nervous. In rain, snow or fog they hide and only their words show, except in the cave, where it's dry. At night they sleep. During a real warning they only say **!**.
+
+- **Names:** tap a bird to name it, or use **Settings**. Names stay on your device.
+- **Bird sounds** start off. Turn them on in **Settings**.
+- **Preview weather** shows any scene in any weather.
 
 ## Battery and data
 - **Settings › Get new data every** sets how often the app checks for new data: 5, 10, 15, 30 or 60 minutes. **Refresh now** checks right away. Moving the map or changing layers still loads what's needed.
@@ -79,7 +85,7 @@ These are free services with no guarantee they stay up. Open-Meteo's free servic
 - Clearing the browser's data for the site erases all of it.
 
 ## Updating
-Upload the changed files to the repo. GitHub can take a few minutes to put the new version up. Then open the app, or use **Settings › App version › Get the latest version**. The version number and date there tell you which one you're running. Settings saved on the phone are never touched by an update.
+Upload the changed files to the repo. GitHub can take a few minutes to put the new version up. Then open the app, or use **Settings › About › Get the latest version**. The version number and date there tell you which one you're running, and **Application updates** lists what changed. Settings saved on the phone are never touched by an update.
 
 ## Troubleshooting
 - **"Radar server is not answering":** the radar source is down or busy. The app tries again every 2 minutes while it's open.
