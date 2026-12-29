@@ -979,54 +979,61 @@ function melt(){const c=$('#px'),o=$('#pxold');if(!c.width||matchMedia('(prefers
 const Px={key:'',w:0,h:0,parts:[],flash:0,bolt:null,t:0};
 const rnd=s=>{let a=s;return()=>{a=a*1664525+1013904223|0;return(a>>>8)/16777216}};
 const mix=(a,b,f)=>a.map((v,i)=>v+(b[i]-v)*f),css=c=>`rgb(${c.map(v=>v|0)})`,H=h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16));
-function buildWorld(){const c=$('#px'),b=c.getBoundingClientRect();if(!b.width)return false;const s=Math.max(2,Math.round(b.height/118)),w=Math.ceil(b.width/s),h=Math.ceil(b.height/s),key=[w,h,JSON.stringify(Sc)].join();if(Px.key==key)return true;Px.key=key;if(c.width!=w||c.height!=h){c.width=w;c.height=h}Px.w=w;Px.h=h;const q=Sc,day=clamp(q.sun*3+.25,0,1),gl=q.sun>-.3&&q.sun<.35?1-Math.abs(q.sun-.05)/.35:0,ov=clamp(q.cloud*1.1-.25,0,1);
+// Small views use chunky dots, about 118 from top to bottom. Tall views (full screen) get twice as many, drawn finer rather than stretched.
+// Everything is still measured in the chunky dots, so both look like the same place; m says how many fine dots fit in one.
+// If a device can't keep up with the fine version, it goes back to chunky until the next time the app opens.
+const dots=H=>{const s=Math.max(2,Math.round(H/118));return s<5||Px.slow?[s,1]:[2*Math.round(H/236),2]};
+const dotter=(x,m)=>m==1?(f,X,Y,a,b)=>{x.fillStyle=f;x.fillRect(X|0,Y|0,a,b)}:(f,X,Y,a,b)=>{x.fillStyle=f;x.fillRect(Math.floor(X*m)/m,Math.floor(Y*m)/m,Math.max(1,Math.round(a*m))/m,Math.max(1,Math.round(b*m))/m)};
+function buildWorld(){const c=$('#px'),b=c.getBoundingClientRect();if(!b.width)return false;const[s,m]=dots(b.height),w=Math.ceil(b.width/s),h=Math.ceil(b.height/s),key=[w,h,m,JSON.stringify(Sc)].join();Px.s=s;if(Px.key==key)return true;Px.key=key;if(c.width!=w*m||c.height!=h*m){c.width=w*m;c.height=h*m}Px.w=w;Px.h=h;Px.m=m;const fine=m>1,e1=1/m,fr=v=>Math.round(v*m)/m;const q=Sc,day=clamp(q.sun*3+.25,0,1),gl=q.sun>-.3&&q.sun<.35?1-Math.abs(q.sun-.05)/.35:0,ov=clamp(q.cloud*1.1-.25,0,1);
  // sky, dithered between bands
- const mk=()=>{const k=document.createElement('canvas');k.width=w;k.height=h;return k},sky=Px.sky=mk(),x=sky.getContext('2d'),I=x.createImageData(w,h);
+ const mk=()=>{const k=document.createElement('canvas');k.width=w*m;k.height=h*m;k.getContext('2d').scale(m,m);return k},sky=Px.sky=mk(),x=sky.getContext('2d'),I=x.createImageData(w*m,h*m);
  let top=mix(H('0a1030'),H('2f7fdc'),day),bot=mix(H('26315f'),H('a8dcf5'),day);top=mix(top,H('4a3a78'),gl*.7);bot=mix(bot,H('ff9a56'),gl*.95);const g=mix(H('1a2036'),H(q.storm?'4a5468':'8796ab'),day);top=mix(top,g,ov*.85);bot=mix(bot,mix(g,[200,205,215],.25*day),ov*.8);
- const B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],n=9;for(let y=0;y<h;y++)for(let i=0;i<w;i++){const v=clamp(y/(h*.72),0,1)*n,f=(Math.floor(v)+(v%1>(B[(y%4)*4+i%4]+.5)/16?1:0))/n,p=mix(top,bot,f),o=(y*w+i)*4;I.data[o]=p[0];I.data[o+1]=p[1];I.data[o+2]=p[2];I.data[o+3]=255}x.putImageData(I,0,0);
+ const B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],n=fine?14:9;for(let y=0;y<h*m;y++)for(let i=0;i<w*m;i++){const v=clamp(y/(h*m*.72),0,1)*n,f=(Math.floor(v)+(v%1>(B[(y%4)*4+i%4]+.5)/16?1:0))/n,p=mix(top,bot,f),o=(y*w*m+i)*4;I.data[o]=p[0];I.data[o+1]=p[1];I.data[o+2]=p[2];I.data[o+3]=255}x.putImageData(I,0,0);
  // land
- const L=Px.land=mk(),l=L.getContext('2d'),light=clamp(.32+day*.68-ov*.14+(q.cover?.14:0),0,1),tint=c=>css(mix(mix(H('0d1633'),c,light),[255,140,80],gl*.12*(1-ov))),R1=(f,X,Y,a,b)=>{l.fillStyle=f;l.fillRect(X|0,Y|0,a,b)},hor=Math.round(h*.7);
+ const L=Px.land=mk(),l=L.getContext('2d'),light=clamp(.32+day*.68-ov*.14+(q.cover?.14:0),0,1),tint=c=>css(mix(mix(H('0d1633'),c,light),[255,140,80],gl*.12*(1-ov))),R1=dotter(l,m),hor=Math.round(h*.7);
  const cold=q.temp<40||[11,0,1].includes(q.month),fall=[8,9,10].includes(q.month),snow=q.cover,haze=q.fog?.55:.2+q.rain*.2,far=mix(H('5b7391'),bot,haze);
  const grass=snow?H('e6edf8'):cold?H('8b9152'):H('58a63f'),grass2=snow?H('c6d2ea'):cold?H('767c45'):H('458a35'),leaf=snow?H('dfe8f5'):fall?H('d8772c'):cold?H('6e5a40'):H('2f7d3a');
- const ridge=(base,a,s1,p)=>i=>Math.round(base-a*(.5+.5*Math.sin(i/s1+p))-a*.4*Math.sin(i/s1*2.7+p*2)),r1=ridge(hor-6,13,23,1),r2=ridge(hor+1,7,31,4);
- for(let i=0;i<w;i++){const a=r1(i),b=r2(i);R1(css(mix(H('10182f'),far,light)),i,a,1,h-a);if(snow)R1(css(mix(H('10182f'),[225,232,246],light)),i,a,1,2+(i*7%3));R1(tint(mix(grass2,far,.35)),i,b,1,h-b)}
- const gy=Px.gy=Math.round(h*.8);for(let i=0;i<w;i++){const y=gy-Math.round(2*Math.sin(i/19));R1(tint(grass),i,y,1,h-y);if((i*13)%5<2)R1(tint(grass2),i,y+3+(i*29)%Math.max(4,h-y-4),2,1);if(!snow&&i*31%11==0)R1(tint(grass),i,y-1,1,1)}
+ const ridge=(base,a,s1,p)=>i=>fr(base-a*(.5+.5*Math.sin(i/s1+p))-a*.4*Math.sin(i/s1*2.7+p*2)-(fine?a*.09*Math.sin(i/s1*7.3+p*5):0)),r1=ridge(hor-6,13,23,1),r2=ridge(hor+1,7,31,4);
+ for(let k=0,i=0;i<w;i=++k/m){const a=r1(i),b=r2(i);R1(css(mix(H('10182f'),far,light)),i,a,e1,h-a);if(snow)R1(css(mix(H('10182f'),[225,232,246],light)),i,a,e1,2+(fine?(k*k*3+k*(k>>2))%7/2:k*7%3));R1(tint(mix(grass2,far,.35)),i,b,e1,h-b);if(fine&&k%5<2)R1(tint(mix(leaf,far,.45)),i,b-(k*7%3)/2,e1,1+(k*13%4)/2)}
+ const gy=Px.gy=Math.round(h*.8);for(let k=0,i=0;i<w;i=++k/m){const y=gy-fr(2*Math.sin(i/19));R1(tint(grass),i,y,e1,h-y);if((k*13)%5<2)R1(tint(grass2),i,y+3+((k*29)%Math.max(4,(h-y-4)*m|0))/m,fine?1:2,e1);if(!snow&&k*31%11==0)R1(tint(grass),i,y-1,e1,1);if(fine&&!snow){if(k%7==3)R1(tint(mix(grass,[255,255,190],.22)),i,y+2+((k*37)%Math.max(4,(h-y-3)*m|0))/m,e1,1);if(!cold&&k%47==20){const Y=y+4+(k*17)%Math.max(3,h-y-6|0);R1(tint(H(['ffffff','ffd84d','ff9fc0'][k%3])),i,Y,1,1);R1(tint(H('e0a030')),i+.5,Y+.5,.5,.5)}}}
  // house
- const hx=Px.hx=Math.round(w*.62),hy=Px.hy=gy+4,wall=H('d9b48a'),roof=snow?H('f2f6ff'):H('a8443a');R1(tint(wall),hx,hy-15,24,15);for(let i=0;i<24;i+=4)R1(tint(mix(wall,[90,60,40],.18)),hx,hy-15+(i%16),24,1);for(let i=0;i<9;i++)R1(tint(i==8?H('7a2f2a'):roof),hx-3+i-0+(0),hy-16-i+0,30-2*i,1);R1(tint(H('8a5a44')),hx+17,hy-27,4,7);if(snow)R1(tint([245,248,255]),hx+16,hy-28,6,1);R1(tint(H('6b3f2a')),hx+4,hy-9,5,9);
+ const hx=Px.hx=Math.round(w*.62),hy=Px.hy=gy+4,wall=H('d9b48a'),roof=snow?H('f2f6ff'):H('a8443a');R1(tint(wall),hx,hy-15,24,15);for(let i=0;i<24;i+=4)R1(tint(mix(wall,[90,60,40],.18)),hx,hy-15+(i%16),24,1);for(let k=0,i=0;i<9;i=++k/m){R1(tint(i>=8?H('7a2f2a'):fine&&!snow&&k%3==0?mix(roof,[70,20,20],.28):roof),hx-3+i,hy-16-i+(fine?.5:0),30-2*i,e1);if(fine&&!snow&&k%3)for(let a=k%2*1.5;a<30-2*i;a+=3)R1(tint(mix(roof,[70,20,20],.2)),hx-3+i+a,hy-15.5-i,e1,e1)}R1(tint(H('8a5a44')),hx+17,hy-27,4,7);if(snow)R1(tint([245,248,255]),hx+16,hy-28,6,1);R1(tint(H('6b3f2a')),hx+4,hy-9,5,9);if(fine){const d=tint(H('54301f'));R1(d,hx+3.5,hy-9.5,6,.5);R1(d,hx+5,hy-8,3,3);R1(d,hx+5,hy-4,3,3);R1(tint(H('ffd35c')),hx+8,hy-4.5,.5,1);for(let j=0;j<7;j++)for(let a=j%2;a<4;a+=2)R1(tint(H('74473a')),hx+17+a,hy-27+j,1.5,.5);R1(tint(mix(wall,[60,40,30],.35)),hx,hy-15,24,.5);R1(tint(mix(wall,[60,40,30],.3)),hx-.5,hy-1,25,1);R1(tint(mix(wall,[255,255,255],.3)),hx+3.5,hy-.5,6,1)}
  // path, fence
- for(let j=0;j<h-hy;j++)R1(tint(snow?H('b9c4dc'):H('c4a878')),hx+4-j*.5,hy+j,5+j*.5,1);for(let i=2;i<w*.4;i+=7){R1(tint(H('c9b79a')),i,gy+3,1,6);R1(tint(H('c9b79a')),i,gy+5,7,1)}
+ for(let k=0,j=0;j<h-hy;j=++k/m){R1(tint(snow?H('b9c4dc'):H('c4a878')),hx+4-j*.5,hy+j,5+j*.5,e1);if(fine)for(let a=0;a<2;a++)R1(tint(snow?H('a5b2d0'):H('ab9064')),hx+4-j*.5+(k*(a?7:11)%Math.max(1,(5+j*.5)*2|0))/2,hy+j,1,.5)}for(let i=2;i<w*.4;i+=7){R1(tint(H('c9b79a')),i,gy+3,1,6);R1(tint(H('c9b79a')),i,gy+5,7,1);if(fine){R1(tint(H('c9b79a')),i+.25,gy+2.5,.5,.5);R1(tint(H('a3917a')),i+.5,gy+3,.5,6);R1(tint(H('a3917a')),i+1,gy+5.5,6,.5)}}
  Px.tint=tint;Px.top=top;Px.bot=bot;Px.light=light;Px.leaf=leaf;Px.snowy=snow;Px.fall=fall&&!snow;Px.bare=cold&&!snow&&!fall;Px.day=day;Px.gl=gl;Px.ov=ov;Px.xmas=q.month==11;
- const r=rnd(7);Px.stars=Array.from({length:70},()=>[r()*w|0,r()*h*.6|0,r()]);Px.trees=[[w*.12,1.15],[w*.27,.8],[w*.47,.95],[w*.92,1.2]];
+ const r=rnd(7);Px.stars=Array.from({length:fine?130:70},()=>[Math.floor(r()*w*m)/m,Math.floor(r()*h*.6*m)/m,r()]);Px.trees=[[w*.12,1.15],[w*.27,.8],[w*.47,.95],[w*.92,1.2]];
  const nC=Math.round(q.cloud*9)+(q.cloud>.12?1:0),cc=mix(mix(H('28304e'),H('ffffff'),day),mix(H('1c2236'),H(q.storm?'525b70':'9aa6ba'),day),ov*.9),cl=mix(cc,[255,150,110],gl*.45*(1-ov));
- Px.clouds=Array.from({length:nC},(_,i)=>{const cw=26+r()*34|0,ch=9+r()*7|0,k=document.createElement('canvas');k.width=cw;k.height=ch;const z=k.getContext('2d'),P=(f,o)=>{z.fillStyle=css(f);for(let i=0;i<cw;i++){const u=i/cw*2-1,t=Math.sqrt(Math.max(0,1-u*u))*(.62+.38*Math.abs(Math.sin(i/4.3+cw)));const H=Math.round(t*(ch-1));z.fillRect(i,ch-H+o,1,Math.max(0,H-o))}};P(cl,0);P(mix(cl,top,.28),Math.round(ch*.55));return{k,x:r()*(w+60)-30,y:(4+r()*h*.3)|0,s:.4+r()*.6}});
- const np=Math.round((q.rain*230+q.snow*150)*w/200);Px.parts=Array.from({length:np},()=>({x:Math.random()*w,y:Math.random()*h,s:.7+Math.random()*.6,p:Math.random()*6}));return true}
+ Px.clouds=Array.from({length:nC},(_,i)=>{const cw=26+r()*34|0,ch=9+r()*7|0,k=document.createElement('canvas');k.width=cw*m;k.height=ch*m;const z=k.getContext('2d');z.scale(m,m);const P=(f,o,j=0)=>{z.fillStyle=css(f);for(let i=0;i<cw;i+=e1){const u=i/cw*2-1,t=Math.sqrt(Math.max(0,1-u*u))*(.62+.38*Math.abs(Math.sin(i/4.3+cw)));const H=fr(t*(ch-1)),q=j?fr(j*Math.sin(i/2.9+cw)):0;z.fillRect(i,ch-H+o+q,e1,Math.max(0,H-o-q))}};P(cl,0);if(fine){P(mix(cl,top,.12),fr(ch*.32),1);P(mix(cl,top,.28),fr(ch*.58),1)}else P(mix(cl,top,.28),Math.round(ch*.55));return{k,cw,ch,x:r()*(w+60)-30,y:(4+r()*h*.3)|0,s:.4+r()*.6}});
+ const np=Math.round((q.rain*230+q.snow*150)*w/200*(fine?1.5:1));Px.parts=Array.from({length:np},()=>({x:Math.random()*w,y:Math.random()*h,s:.7+Math.random()*.6,p:Math.random()*6}));return true}
 // 20 pictures a second at most; the timer keeps the phone from waking up for frames that would be skipped
 let sceneSeen=true;new IntersectionObserver(e=>sceneSeen=e[e.length-1].isIntersecting).observe($('#px'));
 function drawWorld(n){if(n-Px.t<42){rawRAF(drawWorld);return}setTimeout(()=>rawRAF(drawWorld),36);if(document.hidden||!sceneSeen||!Sc)return;const dt=Math.min(.12,(n-Px.t)/1e3);Px.t=n;const cv=$('#px');if(getComputedStyle($('#world')).visibility=='hidden')return;if(S.look!='pixel'){drawSmooth(n,dt);return}if(!buildWorld())return;
- const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,x=cv.getContext('2d'),{w,h,day,ov}=Px,q=Sc,T=calm?0:n/1e3,R1=(f,X,Y,a,b)=>{x.fillStyle=f;x.fillRect(X|0,Y|0,a,b)};x.drawImage(Px.sky,0,0);
- const dark=1-day;if(dark>.3&&ov<.9)for(const[a,b,s]of Px.stars)if(s>ov&&(s*9+T)%5>.25)R1(s>.8?'#fff':'#9fb0e8',a,b,1,1);
- const disc=(cx,cy,r,f)=>{x.fillStyle=f;for(let j=-r;j<=r;j++){const k=Math.round(Math.sqrt(r*r-j*j+r*.6));x.fillRect(cx-k,cy+j,2*k+1,1)}};
- if(q.sun>-.3&&ov<.85){const f=clamp(q.frac??.5,0,1),cx=w*(.08+.84*f)|0,cy=h*(.68-.5*Math.max(-.1,q.sun))|0;x.globalAlpha=(1-ov)*.25;disc(cx,cy,11,'#fff0b0');x.globalAlpha=1-ov*.8;disc(cx,cy,7,Px.gl>.5?'#ffb35c':'#ffe88a');x.globalAlpha=1}
- else if(q.sun<=-.3&&ov<.95){const ph=((Date.now()/864e5-10962.76)/29.530588)%1,cx=w*.8|0,cy=h*.36|0,r=6;x.globalAlpha=1-ov*.8;for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(i*i+j*j<=r*r+3){const e=Math.sqrt(Math.max(0,r*r+3-j*j)),lim=Math.cos(ph*2*Math.PI)*e,lit=ph<.5?i>lim:i<-lim;R1(lit?((i*3+j*5)%7==0?'#cfd6ee':'#f2f4ff'):'#2a335c',cx+i,cy+j,1,1)}x.globalAlpha=1}
- for(const c of Px.clouds){if(!calm)c.x+=q.dir*(1+q.wind*.28)*c.s*dt;const W2=w+c.k.width;if(c.x>w)c.x-=W2;if(c.x<-c.k.width)c.x+=W2;x.drawImage(c.k,c.x|0,c.y)}
- if(q.storm&&!calm){Px.flash-=dt;if(Px.flash<-2.5&&Math.random()<dt*.35){Px.flash=.28;let a=w*(.15+Math.random()*.7),b=h*.22;Px.bolt=[];while(b<h*.72){Px.bolt.push([a|0,b|0]);a+=(Math.random()-.5)*8;b+=3}}if(Px.flash>0){x.globalAlpha=.35;R1('#dfe6ff',0,0,w,h);x.globalAlpha=1;for(const[a,b]of Px.bolt)R1('#fff',a,b,2,4)}}
- const away=q.place!='home',E=away&&placeEnv('pixel',w,h,h/118,q,T,Px.top,Px.bot,Px.light,Px.tint,day,Px.gl,ov);let at=null;if(away)at=drawPlace(x,E,'back',w,h,0);else{
- x.drawImage(Px.land,0,0);
+ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,t0=performance.now(),x=cv.getContext('2d'),{w,h,day,ov,m}=Px,fine=m>1,e1=1/m,fr=v=>Math.round(v*m)/m,fl=v=>fine?Math.floor(v*m)/m:v|0,q=Sc,T=calm?0:n/1e3,R1=dotter(x,m);x.setTransform(m,0,0,m,0,0);x.imageSmoothingEnabled=false;x.drawImage(Px.sky,0,0,w,h);
+ const dark=1-day;if(dark>.3&&ov<.9)for(const[a,b,s]of Px.stars)if(s>ov&&(s*9+T)%5>.25){R1(s>.8?'#fff':'#9fb0e8',a,b,s>.8?1:e1,s>.8?1:e1);if(fine&&s>.96){R1('#9fb0e8',a-.5,b+.25,2,.5);R1('#9fb0e8',a+.25,b-.5,.5,2)}}
+ const disc=(cx,cy,r,f)=>{x.fillStyle=f;for(let j=-r;j<=r;j+=e1){const k=fr(Math.sqrt(r*r-j*j+r*.6*e1));x.fillRect(cx-k,cy+j,2*k+e1,e1)}};
+ if(q.sun>-.3&&ov<.85){const f=clamp(q.frac??.5,0,1),cx=fl(w*(.08+.84*f)),cy=fl(h*(.68-.5*Math.max(-.1,q.sun)));x.globalAlpha=(1-ov)*.25;disc(cx,cy,11,'#fff0b0');x.globalAlpha=1-ov*.8;disc(cx,cy,7,Px.gl>.5?'#ffb35c':'#ffe88a');x.globalAlpha=1}
+ else if(q.sun<=-.3&&ov<.95){const ph=((Date.now()/864e5-10962.76)/29.530588)%1,cx=w*.8|0,cy=h*.36|0,r=6;x.globalAlpha=1-ov*.8;for(let j=-r;j<=r;j+=e1)for(let i=-r;i<=r;i+=e1)if(i*i+j*j<=r*r+3*e1){const e=Math.sqrt(Math.max(0,r*r+3*e1-j*j)),lim=Math.cos(ph*2*Math.PI)*e,lit=ph<.5?i>lim:i<-lim;R1(lit?((fine?(i+2)**2+(j+1.5)**2<2.4||(i-2)**2+(j-2.5)**2<1.6||(i-1.5)**2+(j+3)**2<.8:(i*3+j*5)%7==0)?'#cfd6ee':'#f2f4ff'):'#2a335c',cx+i,cy+j,e1,e1)}x.globalAlpha=1}
+ for(const c of Px.clouds){if(!calm)c.x+=q.dir*(1+q.wind*.28)*c.s*dt;const W2=w+c.cw;if(c.x>w)c.x-=W2;if(c.x<-c.cw)c.x+=W2;x.drawImage(c.k,fl(c.x),c.y,c.cw,c.ch)}
+ if(q.storm&&!calm){Px.flash-=dt;if(Px.flash<-2.5&&Math.random()<dt*.35){Px.flash=.28;let a=w*(.15+Math.random()*.7),b=h*.22;Px.bolt=[];while(b<h*.72){Px.bolt.push([a|0,b|0]);a+=(Math.random()-.5)*8;b+=3}}if(Px.flash>0){x.globalAlpha=.35;R1('#dfe6ff',0,0,w,h);x.globalAlpha=1;for(const[a,b]of Px.bolt)R1('#fff',a,b,fine?1:2,4)}}
+ const away=q.place!='home',E=away&&placeEnv('pixel',w*m,h*m,h*m/118,q,T,Px.top,Px.bot,Px.light,Px.tint,day,Px.gl,ov);let at=null;if(away){x.setTransform(1,0,0,1,0,0);at=drawPlace(x,E,'back',w*m,h*m,0);x.setTransform(m,0,0,m,0,0)}else{
+ x.drawImage(Px.land,0,0,w,h);
  // trees sway with wind
  const sw=(q.wind/9)*q.dir,G=Px.gy,tops=[];Px.trees.forEach(([tx,k],i)=>{const H1=Math.round(22*k),lean=sw*.5+Math.sin(T*(1.2+q.wind/14)+i*2)*Math.min(4,q.wind/9);const by=G+4;R1(Px.tint(H('6a4630')),tx-1,by-H1*.45,3,H1*.45);
-  const rd=i%2==1||Px.fall,tf=rd?Px.bare||Px.snowy?1.05:1.13:1.17;tops.push([tx+lean*(rd?.6:.7),by-H1*tf]);if(rd&&(Px.bare||Px.snowy)){for(let j=0;j<H1*.6;j++){const o=lean*(j/H1);R1(Px.tint(H('6a4630')),tx+o,by-H1*.45-j,1,1);if(j%4==1)for(let m=1;m<6-j/4;m++){R1(Px.tint(H('6a4630')),tx+o+m,by-H1*.45-j-m,1,1);R1(Px.tint(H('6a4630')),tx+o-m,by-H1*.45-j-m,1,1)}}return}
-  if(rd){const rr=8*k,top=by-H1*.45;for(let j=0;j<rr*1.9;j++){const e=1-j/(rr*1.9)*2,ww=Math.round(rr*Math.sqrt(Math.max(0,1-e*e)))+(j*5%3==0?1:0),o=lean*(.45+j/H1);R1(Px.tint(mix(Px.leaf,[20,30,30],j<rr*.5?.32:j<rr?.14:0)),tx-ww+o,top-j,ww*2+1,1);if(j%3==1)R1(Px.tint(mix(Px.leaf,[255,240,150],.22)),tx-ww*.4+o+(j%2)*3,top-j,2,1)}return}
-  for(let t=0;t<3;t++){const W3=Math.round((9-t*2)*k),yy=by-H1*.4-t*H1*.24;for(let j=0;j<H1*.3;j++){const f=1-j/(H1*.3)*.75,o=lean*((t*H1*.24+j)/H1),ww=Math.max(1,Math.round(W3*f));R1(Px.tint(Px.snowy&&j<H1*.12?H('3d6b52'):mix(Px.snowy?H('dfe8f5'):H('2f7d3a'),[20,40,40],j<2?.35:0)),tx-ww+o,yy-j,ww*2+1,1)}}});
+  const rd=i%2==1||Px.fall,tf=rd?Px.bare||Px.snowy?1.05:1.13:1.17;tops.push([tx+lean*(rd?.6:.7),by-H1*tf]);if(rd&&(Px.bare||Px.snowy)){const bk=Px.tint(H('6a4630')),tw=Px.tint(mix(H('6a4630'),Px.snowy?[235,240,250]:[150,120,90],Px.snowy?.75:.25));for(let n=0,j=0;j<H1*.6;j=++n/m){const o=lean*(j/H1);R1(bk,tx+o,by-H1*.45-j,1,e1);if(n%(4*m)==m)for(let v=1,a=1;a<6-j/4;a=1+v++/m){R1(bk,tx+o+a,by-H1*.45-j-a,1,e1);R1(bk,tx+o-a,by-H1*.45-j-a,1,e1);if(fine){R1(tw,tx+o+a,by-H1*.45-j-a-.5,.5,.5);R1(tw,tx+o-a,by-H1*.45-j-a-.5,.5,.5);if(v%4==0){R1(bk,tx+o+a+.5,by-H1*.45-j-a-1.5,.5,1.5);R1(bk,tx+o-a,by-H1*.45-j-a-1.5,.5,1.5)}}}}return}
+  if(rd){const rr=8*k,top=by-H1*.45;for(let n=0,j=0;j<rr*1.9;j=++n/m){const e=1-j/(rr*1.9)*2,ww=fr(rr*Math.sqrt(Math.max(0,1-e*e)))+(n*5%3==0?e1:0),o=lean*(.45+j/H1);R1(Px.tint(mix(Px.leaf,[20,30,30],j<rr*.5?.32:j<rr?.14:0)),tx-ww+o,top-j,ww*2+1,e1);if(n%3==1)R1(Px.tint(mix(Px.leaf,[255,240,150],.22)),tx-ww*.4+o+(n%2)*3,top-j,fine?1:2,e1);if(fine&&ww>1){R1(Px.tint(mix(Px.leaf,[20,40,40],.22)),tx+o-ww+(n*17%Math.max(1,ww*4|0))/2,top-j,1,.5);R1(Px.tint(mix(Px.leaf,[255,240,150],.13)),tx+o-ww+(n*29%Math.max(1,ww*4|0))/2,top-j,1,.5)}}return}
+  for(let t=0;t<3;t++){const W3=Math.round((9-t*2)*k),yy=by-H1*.4-t*H1*.24;for(let n=0,j=0;j<H1*.3;j=++n/m){const f=1-j/(H1*.3)*.75,o=lean*((t*H1*.24+j)/H1),ww=Math.max(1,fr(W3*f)-(fine?n%3*.5:0));R1(Px.tint(Px.snowy&&j<H1*.12?H('3d6b52'):mix(Px.snowy?H('dfe8f5'):H('2f7d3a'),[20,40,40],j<2?.35:0)),tx-ww+o,yy-j,ww*2+1,e1);if(fine&&ww>1.5){const a=(n*13+t*5)%Math.max(1,ww*4|0)/2;R1(Px.tint(mix(H(Px.snowy?'c3cfe6':'2f7d3a'),Px.snowy?[90,120,130]:[15,35,35],.3)),tx-ww+o+a,yy-j,1,.5);if(!Px.snowy)R1(Px.tint(mix(H('2f7d3a'),[210,235,140],.28)),tx-ww+o+(n*7+t*3)%Math.max(1,ww*2|0)/2,yy-j,1,.5)}}}});
  // house life
- const{hx,hy}=Px,lit=day<.55||ov>.85,win=(a,b)=>{R1(lit?'#ffd877':Px.tint(H('7fb6d9')),a,b,5,5);R1(Px.tint(H('6b3f2a')),a+2,b,1,5);if(lit){x.globalAlpha=.16;R1('#ffd877',a-2,b-2,9,9);x.globalAlpha=1}};win(hx+14,hy-11);
+ const{hx,hy}=Px,lit=day<.55||ov>.85,win=(a,b)=>{R1(lit?'#ffd877':Px.tint(H('7fb6d9')),a,b,5,5);R1(Px.tint(H('6b3f2a')),fine?a+2.25:a+2,b,e1,5);if(fine){const c=Px.tint(H('6b3f2a'));R1(c,a,b+2,5,.5);R1(c,a-.5,b-.5,6,.5);R1(c,a-.5,b+5,6,1);R1(c,a-.5,b,.5,5);R1(c,a+5,b,.5,5);if(!lit)R1(Px.tint(H('c5e4f5')),a+.5,b+.5,1,.5)}if(lit){x.globalAlpha=.16;R1('#ffd877',a-2,b-2,9,9);x.globalAlpha=1}};win(hx+14,hy-11);
  if(q.temp<55)for(let i=0;i<7;i++){const a=(T*.45+i/7)%1;x.globalAlpha=(1-a)*.6;R1(day>.4?'#eef':'#8890aa',hx+18+sw*a*7+Math.sin(a*9+i)*1.5,hy-28-a*20,2+a*2,2+a*2)}x.globalAlpha=1;
- if(Px.xmas&&lit)for(let i=0;i<10;i++)R1(['#ff5b5b','#5bff8a','#5bb8ff','#ffd35c'][(i+(T*1.5|0))%4],hx-2+i*3,hy-15+(i%2),1,1);
+ if(Px.xmas&&lit)for(let i=0;i<10;i++)R1(['#ff5b5b','#5bff8a','#5bb8ff','#ffd35c'][(i+(T*1.5|0))%4],hx-2+i*3,hy-15+(i%2),1,1);if(fine&&Px.xmas)for(let a=0;a<28;a+=.5)R1(Px.tint(H('3a4a3a')),hx-2+a,hy-15.5+Math.abs((a/3)%2-1),.5,.5);
  at=[...tops.map(([a,c])=>[a,c,'tree']),[hx+8,hy-24,'roof'],[hx+13,hy-24,'roof'],...[9,23,37].filter(a=>a<w*.4).map(a=>[a,G+3,'fence']),[w*.38,G+9,'ground'],[w*.55,G+13,'ground'],[w*.84,G+10,'ground']]}
  // precipitation
- const wx=q.dir*q.wind;if(q.rain){const c=day>.4?'#cfe6ff':'#7d9bd0';x.globalAlpha=.75;for(const p of Px.parts){if(!calm){p.y+=130*p.s*dt;p.x+=wx*2.2*p.s*dt}if(p.y>h){p.y=-4;p.x=Math.random()*w}p.x=(p.x+w)%w;R1(c,p.x,p.y,1,2);R1(c,p.x-(wx/28),p.y-2,1,2);if(p.y>Px.gy+(p.p*4)&&p.p<2)R1('#e8f4ff',p.x-1,p.y,3,1)}x.globalAlpha=1}
- if(q.snow)for(const p of Px.parts){if(!calm){p.y+=15*p.s*dt;p.x+=(wx*.9+Math.sin(T*1.5+p.p)*5)*dt}if(p.y>h){p.y=-2;p.x=Math.random()*w}p.x=(p.x+w)%w;R1('#fff',p.x,p.y,p.s>1.1?2:1,p.s>1.1?2:1)}
- if(q.fog)for(let j=h*.3|0;j<h;j++){const a=.5+.5*Math.sin(j*.21+T*.25)+.35*Math.sin(j*.53-T*.4),o=Math.sin(T*.15+j*.13)*30;x.globalAlpha=clamp(.2+.22*a,.08,.6)*clamp((j-h*.3)/(h*.18),0,1);R1(day>.3?'#dfe5ee':'#7a849c',0,j,w,1);x.globalAlpha*=.4;R1(day>.3?'#dfe5ee':'#7a849c',w*.2+o+(j*7%5),j,w*.45,1)}x.globalAlpha=1;
- {const r=cv.getBoundingClientRect(),k=r.height/h;if(away)at=drawPlace(x,E,'front',w,h,0)||at;birds(x,r.width,r.height,n,dt,q,at.map(([a,c,...t])=>[a*k,c*k,...t]))}}
+ const wx=q.dir*q.wind;if(q.rain){const c=day>.4?'#cfe6ff':'#7d9bd0';x.globalAlpha=.75;for(const p of Px.parts){if(!calm){p.y+=130*p.s*dt;p.x+=wx*2.2*p.s*dt}if(p.y>h){p.y=-4;p.x=Math.random()*w}p.x=(p.x+w)%w;R1(c,p.x,p.y,e1,2);R1(c,p.x-(wx/28),p.y-2,e1,2);if(p.y>Px.gy+(p.p*4)&&p.p<2)R1('#e8f4ff',p.x-1,p.y,fine?2:3,e1)}x.globalAlpha=1}
+ if(q.snow)for(const p of Px.parts){if(!calm){p.y+=15*p.s*dt;p.x+=(wx*.9+Math.sin(T*1.5+p.p)*5)*dt}if(p.y>h){p.y=-2;p.x=Math.random()*w}p.x=(p.x+w)%w;{const z=(p.s>1.1?2:1)*(fine?.75:1);if(fine&&p.s>1.1){R1('#fff',p.x,p.y+.5,1.5,.5);R1('#fff',p.x+.5,p.y,.5,1.5)}else R1('#fff',p.x,p.y,z,z)}}
+ if(q.fog)for(let v=0,j=h*.3|0;j<h;j=(h*.3|0)+ ++v/m){const a=.5+.5*Math.sin(j*.21+T*.25)+.35*Math.sin(j*.53-T*.4),o=Math.sin(T*.15+j*.13)*30;x.globalAlpha=clamp(.2+.22*a,.08,.6)*clamp((j-h*.3)/(h*.18),0,1);R1(day>.3?'#dfe5ee':'#7a849c',0,j,w,e1);x.globalAlpha*=.4;R1(day>.3?'#dfe5ee':'#7a849c',w*.2+o+(j*7%5),j,w*.45,e1)}x.globalAlpha=1;
+ {const r=cv.getBoundingClientRect(),k=r.height/h/(away?m:1);if(away){x.setTransform(1,0,0,1,0,0);at=drawPlace(x,E,'front',w*m,h*m,0)||at;x.setTransform(m,0,0,m,0,0)}birds(x,r.width,r.height,n,dt,q,at.map(([a,c,...t])=>[a*k,c*k,...t]))}
+ // three seconds of falling behind is enough to know
+ if(fine){const late=performance.now()-t0>22||dt>.085;Px.lag=Math.max(0,(Px.lag||0)+(late?1:-1));if(Px.lag>40){Px.slow=true;Px.key=''}}}
 
 // ---------- places ----------
 // The birds' world. Home is drawn in world.js and looks.js. The others are described once here and painted in whichever
@@ -1066,7 +1073,7 @@ const PLACE={
  roofs:{
   geo(E){const{W,H,u}=E;return{A:[0,H*.76,W*.43],B:[W*.47,H*.84,W*.27],C:[W*.78,H*.7,W*.24+4]}},
   base(E,K,g){const{W,H,u,shade}=E;skyline(E,K,H*.86,41,34,56,.62);skyline(E,K,H*.92,17,26,44,.35);K.R(shade(mix(E.pick('5b6f94','a9b4e0','55657c'),E.bot,.3)),0,H*.9,W,H*.12,0);
-   [g.A,g.B,g.C].forEach(([x,y,w],i)=>{const c=E.pick(['a8604a','8a7f86','b58a5c'][i],['ff9d8a','ffd98a','a9b8f0'][i],['5a4a46','48505c','665848'][i]);K.R(shade(c),x,y,w,H-y+4,0);if(E.st=='pixel')for(let b=0;b<(H-y);b+=4)for(let a=(b/4%2)*4;a<w;a+=8)K.R(shade(mix(c,[40,20,20],.2)),x+a,y+4+b,Math.min(6,w-a),1);windows(E,K,x+2*u,y+8*u,w-4*u,H-y,60+i,.6,9);K.R(shade(E.snow?white:mix(c,[255,250,240],.35)),x-u,y-1.5*u,w+2*u,3*u,2)});
+   [g.A,g.B,g.C].forEach(([x,y,w],i)=>{const c=E.pick(['a8604a','8a7f86','b58a5c'][i],['ff9d8a','ffd98a','a9b8f0'][i],['5a4a46','48505c','665848'][i]);K.R(shade(c),x,y,w,H-y+4,0);if(E.st=='pixel')for(let n=0,b=0;b<(H-y);b=++n*4*u)for(let a=(n%2)*4*u;a<w;a+=8*u)K.R(shade(mix(c,[40,20,20],.2)),x+a,y+4*u+b,Math.min(6*u,w-a),Math.ceil(u/2));windows(E,K,x+2*u,y+8*u,w-4*u,H-y,60+i,.6,9);K.R(shade(E.snow?white:mix(c,[255,250,240],.35)),x-u,y-1.5*u,w+2*u,3*u,2)});
    // water tower
    const tx=W*.13,ty=g.A[1],wd=E.pick('8a5a3c','c98a5c','54463c');for(const d of[-5,-1,4])K.R(shade(mix(wd,[0,0,0],.3)),tx+d*u,ty-10*u,1.2*u,10*u,0);K.R(shade(wd),tx-7*u,ty-21*u,14*u,12*u,3*u);K.R(shade(mix(wd,[0,0,0],.2)),tx-7*u,ty-17*u,14*u,u,0);K.R(shade(mix(wd,[0,0,0],.2)),tx-7*u,ty-12.5*u,14*u,u,0);K.P(shade(E.snow?white:mix(wd,[60,40,60],.4)),[[tx-8.5*u,ty-20.5*u],[tx,ty-27*u],[tx+8.5*u,ty-20.5*u]]);
    // air conditioner, chimney, bird coop, garden
@@ -1281,16 +1288,21 @@ function live1(b,i,T,dt,q,mode,hide,sleep){const act=(a,s)=>{b.act=a;b.at=T;b.ac
    if(a=='sing'){b.note=0;chirp(i)}if(a=='hop'&&Math.abs(b.ox+b.d*10)>(s[2]=='ground'?46:s[2]=='roof'?9:4))b.d=b.ox>0?-1:1}}
  if(b.act=='sing'&&T-b.at>b.note*.95){b.note++;Bd.bits.push({k:b.note%2?'♪':'♫',big:b.note%2==0,x:b.x+b.d*10,y:b.y-b.tall,t:T,d:b.d,i})}}
 // ---------- drawing ----------
+// the birds are drawn as small tiles of color. On fine dots each tile becomes four, and corners are rounded off (the old Scale2x trick)
+const EYE='#1b1020',Sp={w:26,h:22,g:new Array(26*22).fill(''),on:false};
+function spriteOut(x,X,Y){const{w,h,g}=Sp,G=(a,b)=>a<0||b<0||a>=w||b>=h?'':g[b*w+a];for(let b=0;b<h;b++)for(let a=0;a<w;a++){const c=G(a,b),A=G(a,b-1),B=G(a+1,b),C=G(a-1,b),D=G(a,b+1);if(!c&&!A&&!B&&!C&&!D)continue;
+  if(c==EYE){x.fillStyle=c;x.fillRect(X+a-13,Y+b-14,1,1);continue}
+  const e=C==A&&C!=D&&A!=B?A:c,f=A==B&&A!=C&&B!=D?B:c,i=D==C&&D!=B&&C!=A?C:c,j=B==D&&B!=A&&D!=C?D:c;[[e,0,0],[f,.5,0],[i,0,.5],[j,.5,.5]].forEach(([k,p,q])=>{if(k&&k!=EYE){x.fillStyle=k;x.fillRect(X+a-13+p,Y+b-14+q,.5,.5)}})}g.fill('')}
 function drawBird(x,b,i,T,q,S0,U,windy,dark){const X=b.x,Y=b.y,d=b.act=='look'&&(T-b.at)%.9>.45?-b.d:b.d,air=!['perch','sleep'].includes(b.st)||b.act=='hop',A=b.act,f=Math.sin(T*(windy?19:b.st=='chase'?17:11)+i*2),z=b.st=='sleep',br=Math.sin(T*1.3+i);
  let ox=0,oy=0,sp=0;if(b.loop){const p=(T-b.loop)/1.1;if(p<1&&b.st=='fly'){ox=Math.sin(p*6.28)*20*b.d;oy=-(1-Math.cos(p*6.28))*18;sp=-p*6.28*b.d}else b.loop=0}if(A=='shake')ox=Math.sin(T*60)*1.6;
  const dip=A=='peck'?(Math.sin((T-b.at)*13)>-.2?1:0):0;
- if(S0){const[B,V,C]=[['#e5483c','#8e2230','#f58a6c'],['#4a9be8','#234f92','#f4f7ff'],['#ffd23f','#a8741a','#fff0a8']][i],gx=Math.round((X+ox)/S0),gy=Math.round((Y+oy)/S0),P=(c,a,e,k,l)=>{x.fillStyle=c;x.fillRect(gx+(d>0?a:-a-k+1),gy+e,k,l)},K='#1b1020',O='#ffb02e';
+ if(S0){const[B,V,C]=[['#e5483c','#8e2230','#f58a6c'],['#4a9be8','#234f92','#f4f7ff'],['#ffd23f','#a8741a','#fff0a8']][i],m=Px.m||1,gx=Math.round((X+ox)/S0*m)/m,gy=Math.round((Y+oy)/S0*m)/m,P=(c,a,e,k,l)=>{const p=d>0?a:-a-k+1;if(m==1){x.fillStyle=c;x.fillRect(gx+p,gy+e,k,l)}else for(let v=e;v<e+l;v++)for(let u=p;u<p+k;u++)Sp.g[(v+14)*Sp.w+u+13]=c},K='#1b1020',O='#ffb02e';
   if(air){P(V,-4,0,2,1);P(B,-2,-1,4,2);P(B,1,-2,2,2);P(O,3,-1,1,1);P(K,2,-2,1,1);P(V,-1,f>0?0:-3,2,2);P(V,-2,f>0?2:-4,2,1)}
   else if(z){const u=br>.2?1:0;P(V,-4,-2,2,1);P(B,-3,-3-u,6,3+u);P(C,0,-2,2,1);P(B,-1,-5-u,3,2);P(V,1,-4-u,1,1);P(V,-2,-3,2,1)}
   else if(dip){P(V,-4,-5,2,1);P(B,-2,-4,4,3);P(B,2,-3,2,2);P(K,3,-3,1,1);P(O,4,-1,1,1);P(V,-1,-4,2,1);P(O,0,-1,1,1)}
   else{const up=A=='sing'?1:0,pr=A=='preen';P(V,-4,-2,2,1);P(B,-2,-4,4,3);P(C,1,-3,1,2);P(V,-1,-3,2,1);P(O,0,-1,1,1);
    if(pr){P(B,-1,-6,2,2);P(K,-1,-6,1,1);P(O,-2,-5+(T*6&1),1,1)}else{P(B,0,-6-up,3,2+up);P(B,0,-7-up,1,1);P(K,2,-6-up,1,1);P(O,3,-5-up,1,1);if(up&&(T*7&1))P(O,3,-7,1,1)}}
-  b.tall=S0*(air?5:8)+3;return}
+  if(m>1)spriteOut(x,gx,gy);b.tall=S0*(air?5:8)+3;return}
  x.save();x.translate(X+ox,Y+oy);x.scale(d,1);
  if(S.look=='cute'){const k=U*8.6,c=['#ff8080','#5cc3f5','#ffd23f'][i],o=(f,a,e,r,s)=>{x.fillStyle=f;x.beginPath();x.ellipse(a*k,e*k,r*k,(s||r)*k,0,0,7);x.fill()},tri=(a,e,l,g)=>{x.fillStyle='#ff9d3c';x.beginPath();x.moveTo(a*k,(e-g)*k);x.lineTo((a+l)*k,e*k);x.lineTo(a*k,(e+g)*k);x.fill()},ink='#4a3350';
   if(!air){x.strokeStyle='#ff9d3c';x.lineWidth=k*.16;x.beginPath();x.moveTo(-k*.2,-k*.4);x.lineTo(-k*.2,0);x.moveTo(k*.25,-k*.4);x.lineTo(k*.25,0);x.stroke();x.translate(0,-k*1.15)}
@@ -1307,12 +1319,12 @@ function drawBird(x,b,i,T,q,S0,U,windy,dark){const X=b.x,Y=b.y,d=b.act=='look'&&
  x.restore()}
 // notes and z's that float up and fade
 function drawBits(x,T,S0,U,dark){Bd.bits=Bd.bits.filter(p=>T-p.t<2.2&&T>=p.t);for(const p of Bd.bits){const a=(T-p.t)/2.2,X=p.x+p.d*a*20+Math.sin(a*7+p.i)*4,Y=p.y-a*36;x.globalAlpha=a<.12?a/.12:1-(a-.12)/.88;
-  if(S0){const g=X/S0|0,h=Y/S0|0,c=dark?'#fff':'#1b2238',R=(a,b,w,k)=>{x.fillStyle=c;x.fillRect(g+a,h+b,w,k)};
+  if(S0){const m=Px.m||1,g=Math.floor(X/S0*m)/m,h=Math.floor(Y/S0*m)/m,c=dark?'#fff':'#1b2238',R=(a,b,w,k)=>{x.fillStyle=c;x.fillRect(g+a,h+b,w,k)};
    if(p.k=='z'){const w=p.big?5:4;R(0,0,w,1);for(let j=1;j<w-1;j++)R(w-1-j,j,1,1);R(0,w-1,w,1)}else if(p.big){R(1,0,4,1);R(1,1,1,4);R(4,1,1,4);R(0,4,2,2);R(3,4,2,2)}else{R(2,0,1,5);R(3,1,1,1);R(4,2,1,1);R(0,4,3,2)}}
   else{x.font=`700 ${(p.k=='z'?p.big?17:12:17)*Math.max(1,U*.95)}px system-ui,sans-serif`;x.textAlign='center';x.lineWidth=3;x.lineJoin='round';const cute=S.look=='cute';x.strokeStyle=cute?'#fff':'rgba(10,16,30,.55)';x.fillStyle=cute?['#d0453f','#3f7fd0','#c98a00'][p.i]:'#fff';x.strokeText(p.k,X,Y);x.fillText(p.k,X,Y)}}x.globalAlpha=1}
 // ---------- all together, once per frame of the scene ----------
 // spots: places to land as [across, down, kind], in screen pixels
-function birds(x,w,h,n,dt,q,spots){const T=n/1e3,still=matchMedia('(prefers-reduced-motion:reduce)').matches,day=clamp(q.sun*3+.25,0,1),dry=!!PLACE[q.place]?.dry,windy=!dry&&(q.wind>=18||q.gust>=28),box=$('#say'),S0=S.look=='pixel'?Math.max(2,Math.round(h/118)):0,U=Math.min(w/400,1.4),
+function birds(x,w,h,n,dt,q,spots){const T=n/1e3,still=matchMedia('(prefers-reduced-motion:reduce)').matches,day=clamp(q.sun*3+.25,0,1),dry=!!PLACE[q.place]?.dry,windy=!dry&&(q.wind>=18||q.gust>=28),box=$('#say'),S0=S.look=='pixel'?Px.s||Math.max(2,Math.round(h/118)):0,U=Math.min(w/400,1.4),
   // the snow preview is a night scene, but they stay up for it so it has something to show
   night=day<.3&&preview!='snow',wet=q.storm||q.snow||q.rain||q.fog,hide=wet&&!dry,sleep=night&&(!q.storm||dry),mode=dry?sleep?'night':wet?'dry':'calm':q.storm?'storm':sleep?'night':q.snow?'snow':q.rain?'rain':q.fog?'fog':windy?'wind':'calm';
  Bd.spots=spots;Bd.w=w;const trees=spots.filter(hides);
@@ -1411,6 +1423,7 @@ const due=()=>{if(!document.hidden&&Date.now()>=nextAt)refreshAll()};setInterval
 
 // newest first: add an entry on top for every release, the version number comes from it
 const UPDATES=[
+['2.16','December 29, 2026',['Pixel scenes have twice the detail in full screen']],
 ['2.15','December 29, 2026',['Radar frame rate can be picked in Settings']],
 ['2.14','December 29, 2026',['The radar draws at most 40 times a second, to save battery']],
 ['2.13','December 29, 2026',['A notice appears when a new version is ready']],

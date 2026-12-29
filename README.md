@@ -54,7 +54,7 @@ The same three birds live in every scene. On dry days they fly, land, sing, hop,
 - Storm warnings follow the same schedule. Use 5 minutes when the weather is bad.
 - Pictures that never change are saved on your device by `sw.js`, so they download once: radar and clouds for 5 hours, land photos for 90 days, map pieces for 60 days. Each kind has a limit, and the oldest go first. Warnings, the forecast and the check for new radar are never saved. **Settings › Saved pictures** clears them.
 - A refresh downloads only the radar pictures the app doesn't already have. The forecast is checked at most every 15 minutes.
-- The scene draws at 20 frames a second at most. The radar and map draw at 40, or pick 20, 30, 40 or 60 in **Settings › Radar frame rate**. Neither one draws while it's off screen.
+- The scene draws at 20 frames a second at most. In full screen the pixel scenes use twice as many dots; if a device can't keep up, they go back to the simpler version until the app is opened again. The radar and map draw at 40, or pick 20, 30, 40 or 60 in **Settings › Radar frame rate**. Neither one draws while it's off screen.
 
 ## Rain in the next 30 minutes
 The graph at the top of the forecast shows how hard rain, snow or ice may fall over the next 15, 30 or 60 minutes: light, moderate or heavy. Pick the length in **Settings › Rain and snow graph**. A flat line at the bottom means it should stay dry. If there's no line at all, the graph is waiting on the radar and says why. It comes from sliding the newest radar picture along the way the storm is moving, and the surface moves like water because it's an estimate, not a measurement.
