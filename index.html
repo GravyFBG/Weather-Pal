@@ -13,7 +13,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.4 var(--font);overflow:hi
 button,select,input{font:inherit;color:inherit}
 button{background:var(--panel);border:var(--bw) solid var(--line);min-height:44px;padding:0 12px;cursor:pointer}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-#app{height:100dvh;display:grid;grid-template-rows:1fr auto}
+body{display:flex;flex-direction:column;height:100dvh}#app{flex:1;min-height:0;display:grid;grid-template-rows:1fr auto}
 #world,#radar{grid-area:1/1;min-width:0;min-height:0}
 #world{overflow-y:auto;overflow-x:hidden}#radar{position:relative;visibility:hidden}
 body[data-tab=radar] #radar{visibility:visible}body[data-tab=radar] #world{visibility:hidden}
@@ -142,7 +142,7 @@ body[data-look=cute] .rg{--th:#d9601a}body[data-look=cute] .side hr{width:100%;h
 
 /* forecast time: one color on the clock and the slider */
 #when{transition:color .3s}.fc #when{color:var(--est)}
-#ticks,#ticks i{height:7px}#scrub{bottom:5px;--p:0;--n:1;-webkit-appearance:none;appearance:none;background:none;--t:linear-gradient(90deg,var(--acc) calc(9px + (100% - 18px)*min(var(--p),var(--n))),#0000 0),linear-gradient(90deg,#0000 calc(9px + (100% - 18px)*var(--n)),var(--est) 0 calc(9px + (100% - 18px)*max(var(--p),var(--n))),#0000 0),linear-gradient(90deg,var(--line) calc(9px + (100% - 18px)*var(--n)),color-mix(in srgb,var(--est) 45%,var(--panel)) 0)}
+#ticks,#ticks i{height:7px}#scrub{bottom:5px;--p:0;--n:1.1;-webkit-appearance:none;appearance:none;background:none;--t:linear-gradient(90deg,var(--acc) calc(9px + (100% - 18px)*min(var(--p),var(--n))),#0000 0),linear-gradient(90deg,#0000 calc(9px + (100% - 18px)*var(--n)),var(--est) 0 calc(9px + (100% - 18px)*max(var(--p),var(--n))),#0000 0),linear-gradient(90deg,var(--line) calc(9px + (100% - 18px)*var(--n)),color-mix(in srgb,var(--est) 45%,var(--panel)) 0)}
 #scrub::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--t)}#scrub::-moz-range-track{height:8px;border-radius:4px;background:var(--t)}
 #scrub::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-5px;border-radius:50%;background:var(--acc);border:2px solid var(--panel);transition:background .3s}#scrub::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--acc);border:2px solid var(--panel)}
 .fc #scrub::-webkit-slider-thumb{background:var(--est)}.fc #scrub::-moz-range-thumb{background:var(--est)}
@@ -156,7 +156,9 @@ body[data-look=cute] .span-lb.past{color:#8a6100}
 /* the minute it drops below freezing */
 .fzm{position:absolute;top:0;height:102px;border-left:2px dashed var(--ink);margin-left:-1px;pointer-events:none}.fzm span{position:absolute;top:0;left:5px;white-space:nowrap;font-weight:600;font-size:12px;line-height:14px;color:var(--ink);text-shadow:0 0 3px var(--panel),0 0 3px var(--panel),0 0 5px var(--panel),0 0 5px var(--panel)}.fzm.l span{left:auto;right:5px}
 .ice-note{margin:8px 0 2px;padding:2px 0 2px 10px;border-left:4px solid #e667b4;font-weight:600;font-size:14px;line-height:1.35}
+#upd{flex:none;display:flex;background:var(--acc);color:var(--on)}#upd[hidden],body.full #upd,body.sfull #upd{display:none}#upd button{background:none;border:0;border-radius:0;color:inherit;font-weight:600}#updgo{flex:1;text-align:left}#updno{width:48px}
 </style></head><body data-tab="world">
+<div id="upd" role="status" hidden><button id="updgo">New version ready. Tap to update.</button><button id="updno" aria-label="Not now">✕</button></div>
 <div id="app">
 <main id="world">
  <div class="scene"><canvas id="px" aria-label="Scene showing the current weather" role="img"></canvas><canvas id="pxold" aria-hidden="true"></canvas><div id="say" aria-hidden="true"></div>
@@ -202,15 +204,18 @@ body[data-look=cute] .span-lb.past{color:#8a6100}
  <section><h2>Rain and snow graph</h2><div class="seg" id="gmins"></div><p class="note" style="margin:8px 0 0">How far ahead it looks. The further out, the less sure it is.</p></section>
  <section><h2>Get new data every</h2><div class="seg" id="every"></div><p class="note" style="margin:8px 0">Longer saves battery and data. Storm warnings wait for it too, so use 5 minutes in bad weather.</p><div class="rf"><button id="now">Refresh now</button><span class="note" id="fetched"></span></div></section>
  <section id="pics" hidden><h2>Saved pictures</h2><p class="note" style="margin:0 0 8px">Radar, clouds, land photos and the map are kept on this device so they don't download again. Old ones clear themselves out.</p><div class="rf"><button id="wipe">Clear saved pictures</button><span class="note" id="npics"></span></div></section>
+ <section><h2>Radar frame rate</h2><div class="seg" id="fpss"></div><p class="note" style="margin:8px 0 0">The most frames a second the radar and map draw. Higher is smoother, lower saves battery.</p></section>
  <section><h2>Units</h2><div class="seg" id="units"></div></section>
  <section><h2>Birds</h2><div id="bsnd"></div><div id="bnames"></div><p class="note" style="margin:8px 0 0">You can also tap a bird in the scene to name it.</p></section>
  <section><h2>Preview weather</h2><select id="pv" aria-label="Preview weather"></select></section>
  <section id="about"><h2>About</h2><p>Weather Pal shows live US weather and radar, with a little scene that matches the weather where you are.</p><div class="rf"><span>Version <span id="ver"></span></span><button id="reload">Get the latest version</button></div><details id="log"><summary>Application updates</summary><div id="logs"></div></details></section>
  <p class="note">Radar: NOAA/NWS via Iowa Environmental Mesonet. Forecast: <a href="https://open-meteo.com/" style="color:inherit">Open-Meteo.com</a> (CC BY 4.0). Alerts: National Weather Service. Map labels: OpenFreeMap, OpenStreetMap. Land photos: <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017), USDA and USGS The National Map. Clouds: NOAA, CIRA and NASA GIBS. Rain, snow and ice colors are a best guess from temperature. Motion between scans and all projections are estimates. For warnings and safety decisions, rely on the National Weather Service.</p>
 </div></dialog>
-<script>// Never draw more than 60 times a second, even on 90, 120 and 144 Hz screens. Covers the map library too.
-(()=>{const raf=window.requestAnimationFrame.bind(window),GAP=1000/60;let q=new Map,id=0,due=0,on=false;
-function beat(t){if(t<due-1.5){raf(beat);return}due=t-due>GAP?t+GAP:due+GAP;const run=q;q=new Map;on=false;for(const[i,f]of run){cur=run;try{f(t)}catch(e){setTimeout(()=>{throw e})}}cur=null;if(q.size&&!on){on=true;raf(beat)}}
+<script>// The most times a second the radar and map may draw, picked in Settings. Covers the map library too.
+// The scene and the graph keep their own time (20), so they use the screen's clock directly.
+let fpsGap=1000/40;const rawRAF=window.requestAnimationFrame.bind(window);
+(()=>{const raf=window.requestAnimationFrame.bind(window);let q=new Map,id=0,due=0,on=false;
+function beat(t){if(t<due-1.5){raf(beat);return}due=t-due>fpsGap?t+fpsGap:due+fpsGap;const run=q;q=new Map;on=false;for(const[i,f]of run){cur=run;try{f(t)}catch(e){setTimeout(()=>{throw e})}}cur=null;if(q.size&&!on){on=true;raf(beat)}}
 let cur=null;window.requestAnimationFrame=f=>{q.set(++id,f);if(!on){on=true;raf(beat)}return id};window.cancelAnimationFrame=i=>{q.delete(i);if(cur)cur.delete(i)}})();
 </script><script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
 <script>
@@ -868,9 +873,9 @@ function wavePath(Y,n,T,back){const M=100,end=(Y.length-1)/n;let p='';for(let i=
   p+=(i?'L':'M')+x.toFixed(1)+' '+Math.min(102,y+amp*w-(back?Math.min(4,deep*.15):0)).toFixed(2)}return{p,x:end*300}}
 const wgSet=(g,T)=>{const n=gsize(),a=wavePath(Wg.cur,n,T),b=wavePath(Wg.cur,n,T,true),z=o=>o.p+`L${o.x} 102L0 102Z`;g.querySelector('.ln').setAttribute('d',a.p);g.querySelector('.ar').setAttribute('d',z(a));g.querySelector('.bk').setAttribute('d',z(b))};
 function wgDraw(n,dt){const g=$('.rg');if(!g||!Wg.to)return;const to=Wg.to;if(!Wg.cur||Wg.cur.length!=to.length)Wg.cur=to.slice();const e=1-Math.exp(-dt/350);for(let i=0;i<to.length;i++)Wg.cur[i]+=(to[i]-Wg.cur[i])*e;wgSet(g,n/1e3)}
-function wgLoop(n){if(n-Wg.t<49){requestAnimationFrame(wgLoop);return}const dt=Math.min(200,n-Wg.t);Wg.t=n;if(!Wg.to||!$('.rg')){Wg.on=false;Wg.cur=null;return}
- const go=!document.hidden&&Wg.seen&&getComputedStyle($('#world')).visibility!='hidden'&&!document.body.classList.contains('sfull')&&(!Wg.cur||Wg.to.some(y=>y<102)||Wg.cur.some(y=>y<101.9));if(go)wgDraw(n,dt);setTimeout(()=>requestAnimationFrame(wgLoop),go?36:500)}
-function wgStart(){const g=$('.rg');if(!g||!Wg.to){Wg.cur=null;return}wgSee.disconnect();wgSee.observe(g);if(matchMedia('(prefers-reduced-motion:reduce)').matches){Wg.cur=Wg.to.slice();wgSet(g,null);return}wgDraw(performance.now(),0);if(!Wg.on){Wg.on=true;requestAnimationFrame(wgLoop)}}
+function wgLoop(n){if(n-Wg.t<42){rawRAF(wgLoop);return}const dt=Math.min(200,n-Wg.t);Wg.t=n;if(!Wg.to||!$('.rg')){Wg.on=false;Wg.cur=null;return}
+ const go=!document.hidden&&Wg.seen&&getComputedStyle($('#world')).visibility!='hidden'&&!document.body.classList.contains('sfull')&&(!Wg.cur||Wg.to.some(y=>y<102)||Wg.cur.some(y=>y<101.9));if(go)wgDraw(n,dt);setTimeout(()=>rawRAF(wgLoop),go?36:500)}
+function wgStart(){const g=$('.rg');if(!g||!Wg.to){Wg.cur=null;return}wgSee.disconnect();wgSee.observe(g);if(matchMedia('(prefers-reduced-motion:reduce)').matches){Wg.cur=Wg.to.slice();wgSet(g,null);return}wgDraw(performance.now(),0);if(!Wg.on){Wg.on=true;rawRAF(wgLoop)}}
 // q: strength per minute, or null with a short reason. No line is drawn without data, so a flat line always means dry.
 function rainGraph(q,k,title,say){const N=gsize(),n=q?Math.min(N,q.length-1):0,sm=i=>{let a=0,c=0;for(let j=Math.max(0,i-1);j<=Math.min(q.length-1,i+1);j++){a+=height(q[j],k);c++}return a/c},Y=[];if(q)for(let i=0;i<=n;i++)Y.push(102-34*sm(i));Wg.to=q?Y:null;
  const st=N==60?10:5,lb=N==60?20:N==30?10:5,tk=[];for(let m=st;m<N;m+=st)tk.push(`<path class="ax" d="M${m/N*300} 102v5"/>`);let xl='<span style="left:0">Now</span>';for(let m=lb;m<=N;m+=lb)xl+=`<span style="left:${m/N*100}%">${m}${m==N?' min':''}</span>`;
@@ -997,7 +1002,7 @@ function buildWorld(){const c=$('#px'),b=c.getBoundingClientRect();if(!b.width)r
  const np=Math.round((q.rain*230+q.snow*150)*w/200);Px.parts=Array.from({length:np},()=>({x:Math.random()*w,y:Math.random()*h,s:.7+Math.random()*.6,p:Math.random()*6}));return true}
 // 20 pictures a second at most; the timer keeps the phone from waking up for frames that would be skipped
 let sceneSeen=true;new IntersectionObserver(e=>sceneSeen=e[e.length-1].isIntersecting).observe($('#px'));
-function drawWorld(n){if(n-Px.t<49){requestAnimationFrame(drawWorld);return}setTimeout(()=>requestAnimationFrame(drawWorld),36);if(document.hidden||!sceneSeen||!Sc)return;const dt=Math.min(.12,(n-Px.t)/1e3);Px.t=n;const cv=$('#px');if(getComputedStyle($('#world')).visibility=='hidden')return;if(S.look!='pixel'){drawSmooth(n,dt);return}if(!buildWorld())return;
+function drawWorld(n){if(n-Px.t<42){rawRAF(drawWorld);return}setTimeout(()=>rawRAF(drawWorld),36);if(document.hidden||!sceneSeen||!Sc)return;const dt=Math.min(.12,(n-Px.t)/1e3);Px.t=n;const cv=$('#px');if(getComputedStyle($('#world')).visibility=='hidden')return;if(S.look!='pixel'){drawSmooth(n,dt);return}if(!buildWorld())return;
  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,x=cv.getContext('2d'),{w,h,day,ov}=Px,q=Sc,T=calm?0:n/1e3,R1=(f,X,Y,a,b)=>{x.fillStyle=f;x.fillRect(X|0,Y|0,a,b)};x.drawImage(Px.sky,0,0);
  const dark=1-day;if(dark>.3&&ov<.9)for(const[a,b,s]of Px.stars)if(s>ov&&(s*9+T)%5>.25)R1(s>.8?'#fff':'#9fb0e8',a,b,1,1);
  const disc=(cx,cy,r,f)=>{x.fillStyle=f;for(let j=-r;j<=r;j++){const k=Math.round(Math.sqrt(r*r-j*j+r*.6));x.fillRect(cx-k,cy+j,2*k+1,1)}};
@@ -1359,6 +1364,7 @@ function buildLayers(){const act=document.activeElement,keepAt=$('#dlay').scroll
  const say=()=>$('#minsay').textContent={0:'Includes faint specks that often never reach the ground, and some false echoes.',10:'Hides faint specks. Best for most days.',26:'Hides drizzle and light rain. Most snow is weak on radar, so this hides a lot of it too.'}[S.min];
  seg($('#mins'),[[0,'Everything'],[10,'Light'],[26,'Steady']],()=>S.min,v=>{S.min=v;save();say();R.map.triggerRepaint()});say();$('#dlay').scrollTop=keepAt}
 function ago(){const m=Math.round((Date.now()-fetchedAt)/6e4);$('#fetched').textContent=DEMO?'The demo has no live data.':busyOn?'Checking for new data.':m<1?'Checked just now.':`Last checked ${m} min ago.`}
+const FPSS=[20,30,40,60];if(!FPSS.includes(S.fps))S.fps=40;fpsGap=1000/S.fps;
 function buildSet(){picCount();const b=$('#saved');b.textContent='';b.append(opt('radio','loc','Use my current location',DEMO?'Works on the live site. The demo uses Nashville.':'Your browser will ask for permission',S.loc=='gps',()=>{S.loc='gps';save();locate()}));
  S.saved.forEach((c,i)=>{const o=opt('radio','loc',c.name,'',S.loc===i,()=>{S.loc=i;save();locate()}),x=el('button','Remove');x.style.marginLeft='auto';x.setAttribute('aria-label','Remove '+c.name);x.onclick=e=>{e.preventDefault();S.saved.splice(i,1);const was=S.loc;if(was===i)S.loc='gps';else if(typeof was=='number'&&was>i)S.loc--;save();buildSet();if(was===i)locate()};o.append(x);b.append(o)});
  const sc=$('#scn');sc.innerHTML=Object.entries(PLACES).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')+'<option value="auto">Surprise me (changes every hour)</option>';sc.value=S.place||'home';sc.onchange=()=>{S.place=sc.value;save();scene()};
@@ -1366,6 +1372,7 @@ function buildSet(){picCount();const b=$('#saved');b.textContent='';b.append(opt
  $('#bsnd').replaceChildren(opt('checkbox','','Bird sounds','Soft chirps when they sing or talk. They are quiet at night and in bad weather.',!!S.birdSound,v=>{S.birdSound=v;save();if(v&&audio())setTimeout(()=>chirp(some([0,1,2])),150)}));
  seg($('#looks'),Object.entries(LOOKS),()=>S.look,setLook);seg($('#every'),[[5,'5 min'],[10,'10 min'],[15,'15 min'],[30,'30 min'],[60,'1 hr']],()=>S.every,v=>{S.every=v;save();nextAt=fetchedAt+v*6e4;due()});ago();$('#now').onclick=()=>{refreshAll();ago()};
  seg($('#gmins'),GSIZES.map(m=>[m,m+' min']),gsize,v=>{S.gmin=v;save();nowcast();loadRadar()});
+ seg($('#fpss'),FPSS.map(f=>[f,f+' FPS']),()=>S.fps,v=>{S.fps=v;fpsGap=1000/v;save()});
  seg($('#units'),[['us','°F, miles'],['metric','°C, km']],()=>S.units,v=>{S.units=v;W=null;loadWeather();buildLayers()});const p=$('#pv');p.innerHTML=Object.entries(PV).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');p.value=preview;p.onchange=()=>{preview=p.value;scene()}}
 let qd;$('#q').oninput=e=>{clearTimeout(qd);const v=e.target.value.trim(),h=$('#hits');if(v.length<2){h.textContent='';return}qd=setTimeout(async()=>{try{const j=await get(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(v)}&count=6&countryCode=US`);if(e.target.value.trim()!=v)return;h.textContent='';if(!j.results)h.innerHTML=`<p class="note">${DEMO?'The demo only knows 30 big cities. Try Dallas or Boston.':'No US match. Try the city name alone, without the state.'}</p>`;for(const r of j.results||[]){const n=r.name+(r.admin1?', '+r.admin1:''),b=el('button',esc(n)+(r.admin2?` <small class="note">${esc(r.admin2)}</small>`:''));b.onclick=()=>{let i=S.saved.findIndex(s=>s.name==n);if(i<0)i=S.saved.push({name:n,lat:r.latitude,lon:r.longitude})-1;S.loc=i;save();e.target.value='';h.textContent='';buildSet();locate();$('#dset').close()};h.append(b)}}catch{h.innerHTML='<p class="note">Search did not load. Check your connection and try again.</p>'}},350)};
 $('#bset').onclick=()=>{buildSet();$('#dset').showModal()};$('#blay').onclick=$('#prod').onclick=()=>{buildLayers();$('#dlay').showModal()};
@@ -1404,6 +1411,9 @@ const due=()=>{if(!document.hidden&&Date.now()>=nextAt)refreshAll()};setInterval
 
 // newest first: add an entry on top for every release, the version number comes from it
 const UPDATES=[
+['2.15','December 29, 2026',['Radar frame rate can be picked in Settings']],
+['2.14','December 29, 2026',['The radar draws at most 40 times a second, to save battery']],
+['2.13','December 29, 2026',['A notice appears when a new version is ready']],
 ['2.12','December 29, 2026',['Rain and snow graph can show 15, 30 or 60 minutes','The graph moves like water','Ice warnings and a freezing marker replace the temperature line','Wind arrows only show on and around rain and snow','Skip buttons on the radar look like a music player','Birds no longer jump across the scene']],
 ['2.11','December 29, 2026',['Past, Now and Forecast are labeled under the radar slider','Removed the blue line around the map','The Key button dims when the color key is hidden']],
 ['2.10','December 29, 2026',['Future radar now continues from the real radar instead of using a separate computer forecast','Forecast time is marked in blue on the clock and the slider','Radar, clouds, land photos and the map are saved on your device, so they load faster and use less data']],
@@ -1424,6 +1434,11 @@ const UPDATES=[
 ['1.0 to 1.5','December 24 to 25, 2026',['First versions: live weather, smooth radar, storm warnings, land photos and three themes']]];
 const VERSION=UPDATES[0][0]+', '+UPDATES[0][1];$('#ver').textContent=VERSION;
 for(const[v,d,l]of UPDATES){const u=el('ul');for(const t of l)u.append(el('li',t));$('#logs').append(el('h3',`${v}, ${d}`),u)}
+// a new version can go up while the app is open: look when coming back to it and every so often, and offer it. Never reloads by itself.
+const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);return x[0]!=y[0]?x[0]>y[0]:(x[1]||0)>(y[1]||0)};
+const Up={at:Date.now(),no:''};
+async function lookForUpdate(){if(DEMO||document.hidden||Date.now()-Up.at<6e5||!$('#upd').hidden)return;Up.at=Date.now();try{const r=await fetch('./',{cache:'no-cache'});if(!r.ok)return;const m=(await r.text()).match(/const UPDATES=\[\s*\['([\d.]+)'/);if(m&&newer(m[1],UPDATES[0][0])&&m[1]!=Up.no){Up.v=m[1];$('#upd').hidden=false}}catch{}}
+setInterval(lookForUpdate,6e4);document.addEventListener('visibilitychange',lookForUpdate);$('#updgo').onclick=()=>location.reload();$('#updno').onclick=()=>{Up.no=Up.v;$('#upd').hidden=true};
 $('#reload').onclick=()=>location.reload();if(DEMO)$('#reload').hidden=true;
 // pictures saved by sw.js
 const picNames=async()=>(await caches.keys()).filter(n=>n.startsWith('weather-pal-pics-'));
