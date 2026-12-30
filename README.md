@@ -1,98 +1,114 @@
-# Weather Pal
+# Build Type Burn
 
-**Use the app:** https://gravyfbg.github.io/Weather-Pal/
+**Play:** https://gravyfbg.github.io/Build-Type-Burn/
 
-A live US weather app built around the radar: smooth storm animation, stackable radar and satellite layers, warnings, a 24-hour and 7-day forecast, and a little animated world that matches your weather. 3 themes: Pixel, Cute and Modern.
+A space war game you play by typing orders, like the browser games of 1999. Explore, build, wait, attack, read the report. Play alone or in co-op with up to six players.
 
-- Runs entirely in the browser (installable as a home-screen app). Hosted on GitHub Pages.
-- US only.
-- Everything shown is live, so it needs an internet connection. With no signal the app opens, but has nothing to show.
-- No account, no sign-in, no API keys, no Google Cloud setup.
-- No server of its own, no AI, no ads, no tracking.
+- Runs in the browser (installable as a home-screen app). Hosted on GitHub Pages.
+- Solo needs no setup and works offline once it has been opened.
+- Co-op needs a free Firebase database, set up once (below). Players need no account.
 
 ## Files
 Everything sits at the top level of the repo:
-`index.html`, `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `icon-maskable.png`, `apple-touch-icon.png`, `README.md`.
+`index.html`, `config.js`, `database-rules.json`, `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `privacy.html`, `README.md`.
 
-The whole app is in `index.html`. `sw.js` makes sure the newest version opens, and saves pictures so they don't download twice.
+The whole game is in `index.html`. Only `config.js` holds your own settings, so updates won't touch it.
 
 ## Turning on GitHub Pages
-Repo → **Settings** → **Pages** → Source: **Deploy from a branch** → Branch: **main**, folder **/ (root)** → Save. After a minute the app is at `https://gravyfbg.github.io/Weather-Pal/`.
+Repo → **Settings** → **Pages** → Source: **Deploy from a branch** → Branch: **main**, folder **/ (root)** → Save. After a minute the game is at the address above.
 
-## First run
-1. Open the site and allow location, or pick a city in **Settings › Location**.
-2. Add to home screen: Chrome ⋮ → **Add to home screen** (or **Install app**). On iPhone: Safari → Share → **Add to Home Screen**.
+## Setting up co-op (once)
+1. Go to https://console.firebase.google.com and create a project. Google Analytics isn't needed.
+2. In the menu, open **Databases & Storage → Realtime Database** and press **Create database**. Pick a location near you, then **locked mode**.
+3. Open the **Rules** tab, replace everything there with the contents of `database-rules.json`, and press **Publish**.
+4. On the **Data** tab, copy the database address. It looks like `https://your-project-default-rtdb.firebaseio.com`.
+5. In this repo, open `config.js`, paste the address between the quotes and commit.
 
-## Using the radar
-- **Radar Settings** has a checkbox for each layer and a strength slider beside it. Check as many as you want.
-  - **Radar:** rain and snow, the closest station up close, wind and storm height.
-  - **Future radar:** off, or 30, 60 or 90 minutes past the real radar. It works when a rain layer is on. While it plays, the time and that part of the slider turn blue.
-  - **Satellite:** photos of the land, and clouds that move with the radar.
-  - **Also on the map:** warnings, storm cells, storm reports, radar stations, range rings and county lines.
-- A small **Loading radar** or **Updating radar** badge shows while new pictures come in. A rough version plays first, then it sharpens. You can keep using the map.
-- **Wind** draws small arrows on and around rain and snow that show which way it's moving. Longer is faster. The direction is measured from the radar and satellite pictures, with the forecast wind about 2 miles up filling in when there's too little rain to measure. Wind on the ground can blow a different way; that's under **Right now** in the forecast. Tap the map for the speed.
-- Tap anywhere on the map to see what's falling there, plus any warning or storm at that spot.
-- Rain runs green to red, snow is blue, ice is pink. The color key stays open at the bottom; tap **Key** to hide it.
-- On wide screens, drag the bar between the forecast and the radar to resize them. **Full screen** hides everything but the radar. The scene has its own full screen button.
-- The speed button goes 0.5x, 1x, 2x, 4x. Views you've already loaded are kept for a while, so zooming back is instant.
-- **+** and **−** zoom, **Default** goes back to the normal zoom, and **My Location** goes back to you.
+The address isn't a password. The rules only let someone open a game if they know its 8-character code, and they don't allow listing games. Someone could still use the address to create games of their own in your database. Stay on the free plan and the worst case is that it hits its free limit.
 
-## Is it raining right now?
-The scene and the words under the temperature follow the radar right over you, not the forecast. If the radar is borderline, you see a few drops instead of a downpour, and the nearest weather station breaks the tie when its report is recent. Small changes have to last a minute and a half before the scene switches. Radar runs a few minutes behind and rain takes time to fall, so expect it to be off by a few minutes. **5 min** in **Settings** is the most accurate.
+## The universe
+Every new game makes a new map, and everything on it starts as **Unknown**.
 
-## Scenes and birds
-Pick a scene in **Settings**: Home, City, Rooftops, Forest, Cave or Ocean. **Surprise me** changes it every hour. Your real weather, sun and season play in all of them.
+- `probe 7` finds out what place 7 is: a world, a deposit or a shipwreck. A probe costs 15 ore and can be shot down over hostile worlds. What one player finds, everyone on the team sees.
+- Garrison reports are exact for 6 hours, then get less and less reliable. Probe again before a big attack.
+- Some worlds are rich, a fortress, a shipyard, or have ancient ruins with a treasure. The Swarm and the Elder take more worlds as time passes.
+- **Goal**, picked when a game starts: destroy both enemy home bases, hold 75% of the worlds, or take every world.
 
-The same three birds live in every scene. On dry days they fly, land, sing, hop, peck, preen and chase each other. About every 30 seconds two of them talk, about the real forecast, where they are, or where they just were. High wind makes them nervous. In rain, snow or fog they hide and only their words show, except in the cave, where it's dry. At night they sleep. During a real warning they only say **!**.
+**Dying stars.** A giant star swells for 12 game hours, with a ring showing exactly what it will take, then becomes a black hole. Use `recall` for workers, `evacuate dusk` to save part of a captured world, and `relocate to korr` to move your homeworld (250 ore, 100 gas). If your homeworld is still inside when it goes, the survivors escape with about half of everything.
 
-- **Names:** tap a bird to name it, or use **Settings**. Names stay on your device.
-- **Bird sounds** start off. Turn them on in **Settings**.
-- **Preview weather** shows any scene in any weather.
+**Other events.** Meteor showers do damage and leave new ore behind. Ion storms slow fleets and blind probes. Wormholes are shortcuts. Dangerous events only begin while someone is playing.
 
-## Battery and data
-- **Settings › Get new data every** sets how often the app checks for new data: 5, 10, 15, 30 or 60 minutes. **Refresh now** checks right away. Moving the map or changing layers still loads what's needed.
-- Storm warnings follow the same schedule. Use 5 minutes when the weather is bad.
-- Pictures that never change are saved on your device by `sw.js`, so they download once: radar and clouds for 5 hours, land photos for 90 days, map pieces for 60 days. Each kind has a limit, and the oldest go first. Warnings, the forecast and the check for new radar are never saved. **Settings › Saved pictures** clears them.
-- A refresh downloads only the radar pictures the app doesn't already have. The forecast is checked at most every 15 minutes.
-- The scene draws at 20 frames a second at most. In full screen the pixel scenes use twice as many dots; if a device can't keep up, they go back to the simpler version until the app is opened again. The radar and map draw at 40, or pick 20, 30, 40 or 60 in **Settings › Radar frame rate**. Neither one draws while it's off screen.
+**Shipwrecks.** `salvage drift with 2 workers and 5 tanks` sends a crew. Searching takes 6 hours with one worker, 3 with two, and 1 with six, which is as fast as it gets. A crew of four or more is out before a hot reactor can blow. Inside: ships, ore and gas, a star chart, or lost technology, which one player holds and can `send` to another. Some wrecks are trapped (10% unless you change it when the game starts). The clue a probe gives is always true, so read it first.
 
-## Rain in the next 30 minutes
-The graph at the top of the forecast shows how hard rain, snow or ice may fall over the next 15, 30 or 60 minutes: light, moderate or heavy. Pick the length in **Settings › Rain and snow graph**. A flat line at the bottom means it should stay dry. If there's no line at all, the graph is waiting on the radar and says why. It comes from sliding the newest radar picture along the way the storm is moving, and the surface moves like water because it's an estimate, not a measurement.
+**Disasters.** From day 3 on, quakes, cave-ins, gas leaks, plagues and eruptions strike deposits you work and worlds you hold, more often the more you have and the more players are online. While you are away they are rare and nobody dies. You get 6 game hours of warning, plus 4 for each level of `upgrade early warning`. `recall` everyone, because half the workers and a third of the guards there die. Afterwards the place is closed until you `probe` or `scan` it, which shows whether it is fine, damaged, ruined or better than before.
 
-A dashed line marks the minute it drops below freezing, if that happens inside the graph. A sentence under the graph warns about ice when something is falling near freezing, or when the ground may still be wet from the last 6 hours and it's freezing or about to. It goes by air temperature, so roads and bridges can freeze sooner or later than it says.
+## Food, guards and upgrades
 
-## What's real and what's a guess
-- Radar pictures arrive every few minutes. The movement between them is estimated so it plays smoothly.
-- Rain, snow and ice colors are a best guess from temperature.
-- Clouds move between real satellite pictures, one every 10 minutes. The newest is usually 20 to 40 minutes old; after that, the clouds are a guess that keeps drifting the same way. The soft, wispy edges are drawn by the app. Snow on the ground can look like cloud.
-- Future radar and the rain graph take the newest radar picture and slide it the way the rain has been moving. They don't use a weather model, so they can't show storms that haven't formed yet, or rain that is growing or fading. The further ahead, the less sure.
-- **For warnings and safety decisions, rely on the National Weather Service.**
+- **Food.** Every unit eats: 1 for workers and infantry, 2 for tanks and aircraft, 6 for battle cruisers. Your homeworld feeds 10, each farm 8, and each captured world 15 to 40. Farms get more expensive as you add them, and each one needs an idle worker to run it.
+- **The start.** A new game begins with one worker, 100 ore and nothing else. Build workers and farms first, then a barracks for troopers and medics. No raid reaches you in the first two days. Games started before version 3.2 keep their old rules.
+- **Guards.** Units only defend the place they are at. `station dusk with 5 tanks` guards a world, `spread` shares half of what is docked over all your worlds, and `build 2 turrets at dusk` adds up to 4 turrets. `recall dusk` brings them home. A fifth of the fleet that takes a world stays to hold it.
+- **Build lines.** Extra barracks, factories and starports each build at the same time as the others.
+- **Upgrades.** `upgrade` lists them: weapons and armor for ground and air, engines, mining gear and your homeworld. A lab opens the higher levels.
+- **Attacking.** End an attack with `careful` or `reckless`, or with `from dusk` to send a garrison.
+- **Scanner.** `scan 7` shows a place at once, every 12 game hours, and raids on you are spotted sooner.
+- **Being sacked.** Raiders take 40% of what is outside your vault, which holds at least 1,000 ore and 300 gas. Then your homeworld is left alone for 12 game hours.
+- `disband 10 troopers` frees their food.
 
-## Where the data comes from
-| What | Source |
-|---|---|
-| Radar, warnings on the map, storm cells and reports | NOAA / National Weather Service, through the [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) |
-| Forecast, wind arrows, temperatures for rain/snow colors, city search | [Open-Meteo](https://open-meteo.com/) (CC BY 4.0) |
-| Alerts for your location, city name | [National Weather Service](https://www.weather.gov/) |
-| Clouds | NOAA GOES satellites, processed by CIRA, from the [NOAA NESDIS map server](https://satellitemaps.nesdis.noaa.gov/arcgis/rest/services). If it is down, one still picture from NASA GIBS by day or the Iowa Environmental Mesonet at night |
-| Land photos, zoomed out | [Sentinel-2 cloudless](https://s2maps.eu) by [EOX IT Services GmbH](https://eox.at) (Contains modified Copernicus Sentinel data 2016 & 2017), CC BY 4.0 |
-| Land photos, up close | USDA and USGS, The National Map |
-| Roads and labels | [OpenFreeMap](https://openfreemap.org/), © OpenMapTiles, data from OpenStreetMap |
-| Map software | MapLibre GL JS |
+## Ore and gas
+Deposits hold ore and gas. You know one from the start, and probes find the rest. Workers shuttle between them and your homeworld.
 
-These are free services with no guarantee they stay up. Open-Meteo's free service is for non-commercial use only, so the forecast needs a paid plan or a different source before the app makes any money.
+- `build 2 workers`, then `harvest flint with 2 workers`. `recall flint` brings them home.
+- `deposits` lists what's left. Deposits run dry, and the richer ones are further out.
+- Each player can have up to 8 workers on one deposit. It gets crowded: the first three bring home the most and each one after that brings less, so spreading out pays.
+- If your homeworld is sacked, a third of your workers die and you move to the nearest other world you hold. If it was your only world, the game is over. In co-op a player with nowhere to go starts again with half of what they had, and the game ends once every player has fallen. A raid that lands while you are away can't take your homeworld.
+- Enemies grow as you grow: each world you take makes raids and garrisons bigger.
 
-## Your data
-- Theme, saved cities, layers and your last location are saved only in your browser on that device. They don't sync between devices.
-- To get your weather, the app sends your location to Open-Meteo and the National Weather Service. The map services can see which area you're looking at.
-- Clearing the browser's data for the site erases all of it.
+## Several games at once
+The game opens on a main menu, and the **Menu** button brings you back to it. Solo games pause while it is open, except at `real` speed. **My games** in the menu lists every solo and co-op game on this browser. Tap one to jump to it. The x deletes a solo game for good, or takes a co-op game off your list.
 
-## Updating
-Upload the changed files to the repo. GitHub can take a few minutes to put the new version up. Then open the app. If it was already open, a bar at the top says a new version is ready within about 10 minutes; tap it to update. You can also use **Settings › About › Get the latest version**. The version number and date there tell you which one you're running, and **Application updates** lists what changed. Settings saved on the phone are never touched by an update.
+- Four speeds. A game hour takes 15 seconds on `fast`, 1 minute on `normal`, 5 minutes on `slow` and a real hour on `real`.
+- Solo games at `fast`, `normal` or `slow` pause while you're in another game. Solo games at `real` speed keep running.
+- Co-op games follow their own clock, whoever is in them.
+- If a raid or a dying star threatens you in another game, the log says so and the button changes to **Menu !**. This only works while the game is open.
 
-## Troubleshooting
-- **"Radar server is not answering":** the radar source is down or busy. The app tries again every 2 minutes while it's open.
-- **"Pick a city" instead of your weather:** location is blocked or wasn't answered. Allow it for the site in the browser's settings, or choose a city in Settings › Location.
-- **"Forecast did not load":** Open-Meteo is busy, or this internet connection used up its free daily limit. The app tries again every minute.
-- **"No radar on this browser":** the map needs 3D graphics (WebGL 2). Turn on hardware acceleration in the browser's settings, or try another browser.
-- **Land photos look soft up close:** that's as sharp as the free government photos get.
+## The map
+Pinch or scroll to zoom. Up close, planets, ships and deposits are drawn in more detail. Tap a comet to catch it: it may bring ore, gas, or light up an unknown place. Comets carry something at most once every 3 game hours.
+
+## Skirmish
+A separate three-minute battle. Choose **Skirmish** in the main menu, pick how hard the computer plays and start, or press **Team battle**. Your long game waits while you play, unless its speed is `real` or it's a co-op game.
+
+- A turret guards every lane and each side has a base. Break the enemy base, or have more turrets standing when time runs out. A tie gets one extra minute.
+- Units cost energy, which refills by itself and twice as fast in the last minute.
+- Tap **Top** or **Bottom** next to a unit, or type `tank top`, `3 troopers bottom`, or short forms like `ta t`. Orders you can't afford yet wait their turn, up to four.
+- Fighters beat air, tanks beat crowds, bombers beat tanks and turrets. Tanks and bombers can't hit air.
+
+### Team battles
+- **Against real players:** 1 v 1, 2 v 2 or 3 v 3. **Against computers:** 2 v 2 up to 5 v 5, on easy, normal or hard.
+- Start a room, send the invite link, and let everyone pick a side. The host picks the battle and starts it. Computers play any seats nobody took.
+- There is one lane per player (at least two). Each player looks after one, but can send units down any lane. Tap a lane number or the lane on the map, then tap units, or type `tank 3`.
+- Everyone has their own energy.
+- If someone drops out or switches away from the game, a computer covers for them until they're back.
+- You can change your name mid-battle in Settings. The host can remove a player, and a computer takes the seat.
+- Uses the same Firebase database and rules as co-op. Rooms are deleted when the last player leaves.
+
+## Playing co-op
+1. Press **Settings → Co-op**, type your name, pick the goal and start a game.
+2. Send the invite link to up to five people.
+3. Press **Start the clock** whenever you like, alone or with everyone in. People can still join later. Each one brings a new region with six more worlds, and the enemy home bases get tougher.
+4. Want to do something else for a while? Press **Menu**, then **My games**, and jump to another one. Your seat stays yours. **Leave this game for good** in the Co-op panel gives everything you have to the others, or deletes the game if you're the only one in it. On a new phone, join with the same code and the same name to get your place back.
+
+**Testing alone:** open the invite link in another tab and join with a different name. Each tab plays as its own player.
+
+- **Own empires:** each player has a homeworld. `send 100 ore to sam` or `send 5 troopers to sam` helps a partner. With only one partner you can leave off the name. Everything you send travels at the game speed, so a partner in the next region is several game hours away. `support status` shows what's on its way and who is about to be raided.
+- **I build / I fight:** merges every empire into one, with builders and fighters. Switch whenever you like. **Own empires** splits everything evenly again.
+- Attack the same world within 6 game hours of each other and the fleets strike together.
+- `say` sends everyone a message. Orders that change the game show in everyone's log, with the player's name.
+- Speed is shared, and any player can change it. You also pick one when the game starts.
+- **Change my name** is in Settings and in the Co-op panel, or type `name Gravy`.
+- The host (whoever started the game) can **remove a player**, or type `kick sam`. Their ships, ore and gas are split between everyone left. They can join again with the code.
+
+## Good to know
+- Updated from an older version? Paste `database-rules.json` into the **Rules** tab again, so players five and six show as online. Games from before version 2.0 can't be played any more. You can delete them under `games` on the **Data** tab.
+- Pinch, scroll or drag to move around the map. **Full screen** fills the screen with it.
+- **Settings → About** has the update log. Add an entry to `CHANGELOG` in `index.html` with every release.
+- The game is worked out by whichever players are online. If nobody is, `real` speed catches up in full when someone returns, and `fast`, `normal` and `slow` stop after 24 game hours.
