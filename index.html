@@ -157,6 +157,9 @@ body[data-look=cute] .span-lb.past{color:#8a6100}
 .fzm{position:absolute;top:0;height:102px;border-left:2px dashed var(--ink);margin-left:-1px;pointer-events:none}.fzm span{position:absolute;top:0;left:5px;white-space:nowrap;font-weight:600;font-size:12px;line-height:14px;color:var(--ink);text-shadow:0 0 3px var(--panel),0 0 3px var(--panel),0 0 5px var(--panel),0 0 5px var(--panel)}.fzm.l span{left:auto;right:5px}
 .ice-note{margin:8px 0 2px;padding:2px 0 2px 10px;border-left:4px solid #e667b4;font-weight:600;font-size:14px;line-height:1.35}
 #upd{flex:none;display:flex;background:var(--acc);color:var(--on)}#upd[hidden],body.full #upd,body.sfull #upd{display:none}#upd button{background:none;border:0;border-radius:0;color:inherit;font-weight:600}#updgo{flex:1;text-align:left}#updno{width:48px}
+/* the name box sits near the top, clear of the keyboard */
+#dbird{margin:calc(12px + env(safe-area-inset-top)) auto auto;border-radius:calc(var(--r)*1.3)}
+.kb dialog{margin:calc(var(--vt) + 8px) auto auto;max-height:calc(var(--vh) - 16px)}
 </style></head><body data-tab="world">
 <div id="upd" role="status" hidden><button id="updgo">New version ready. Tap to update.</button><button id="updno" aria-label="Not now">✕</button></div>
 <div id="app">
@@ -1393,10 +1396,12 @@ document.querySelectorAll('dialog').forEach(d=>{d.querySelector('.cl').onclick=(
 const fly=(z=7.6)=>home&&R.map&&R.map.easeTo({center:[home.lon,home.lat],zoom:z,duration:700});$('#bhome').onclick=()=>home?fly():(buildSet(),$('#dset').showModal());
 // full screen for the radar ('full') or the scene ('sfull'); also hides the browser's own bars where that is allowed
 const FULL={full:['#bfull','Full screen'],sfull:['#bscene','Full screen']};
-function full(k,v){document.body.classList.toggle(k,v);const b=$(FULL[k][0]);b.textContent=v?'Exit':FULL[k][1];b.setAttribute('aria-pressed',v);if(v)tab(k=='full'?'radar':'world');try{if(v&&!document.fullscreenElement)document.documentElement.requestFullscreen?.()?.catch(()=>{});else if(!v&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch{}}
+// Full screen fills the app's own window and leaves the browser alone. The phone's back button closes it, like the Exit button.
+const inFull=()=>!!(history.state&&history.state.full);
+function full(k,v){document.body.classList.toggle(k,v);const b=$(FULL[k][0]);b.textContent=v?'Exit':FULL[k][1];b.setAttribute('aria-pressed',v);if(v)tab(k=='full'?'radar':'world');try{if(v&&!inFull())history.pushState({full:1},'');else if(!v&&inFull()&&!Object.keys(FULL).some(isFull))history.back()}catch{}}
 const isFull=k=>document.body.classList.contains(k),unfull=()=>{for(const k in FULL)if(isFull(k))full(k,false)};
 for(const k in FULL)$(FULL[k][0]).onclick=()=>full(k,!isFull(k));
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)unfull()});addEventListener('keydown',e=>{if(e.key=='Escape'&&!document.querySelector('dialog[open]'))unfull()});
+addEventListener('popstate',()=>{if(!inFull())unfull()});addEventListener('keydown',e=>{if(e.key=='Escape'&&!document.querySelector('dialog[open]'))unfull()});
 $('#zin').onclick=()=>R.map&&R.map.zoomIn({duration:300});$('#zout').onclick=()=>R.map&&R.map.zoomOut({duration:300});$('#zdef').onclick=()=>R.map&&R.map.easeTo({zoom:home?7.6:3.3,duration:500});
 const playIcon=()=>{const b=$('#play');b.setAttribute('aria-label',R.play?'Pause':'Play');b.innerHTML=`<svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="${R.play?'M3 2h4v14H3zM11 2h4v14h-4z':'M4 1.5v15l12-7.5z'}"/></svg>`};playIcon();$('#play').onclick=()=>{R.play=!R.play;playIcon()};
 const key=v=>{S.keyOn=v;$('#legend').hidden=!v;$('#bkey').setAttribute('aria-expanded',v)};key(S.keyOn!==false);$('#bkey').onclick=()=>{key(S.keyOn===false);save()};$('#prev').onclick=()=>stepTo(-1);$('#next').onclick=()=>stepTo(1);
@@ -1423,7 +1428,11 @@ async function refreshRadar(){for(const k in R.L){const l=R.L[k];if(l.pend||!l.s
 const due=()=>{if(!document.hidden&&Date.now()>=nextAt)refreshAll()};setInterval(due,15e3);document.addEventListener('visibilitychange',due);
 
 // newest first: add an entry on top for every release, the version number comes from it
+// when the on-screen keyboard is up, keep any open box in the part of the screen that is still visible
+if(window.visualViewport){const V=visualViewport,fit=()=>{const r=document.documentElement,up=innerHeight-V.height>120&&V.scale<1.05;r.style.setProperty('--vt',V.offsetTop+'px');r.style.setProperty('--vh',V.height+'px');const was=r.classList.contains('kb');r.classList.toggle('kb',up);const f=document.activeElement;if(up&&!was&&f&&f.matches('dialog input'))requestAnimationFrame(()=>f.scrollIntoView({block:'center'}))};V.addEventListener('resize',fit);V.addEventListener('scroll',fit);
+ document.addEventListener('focusin',e=>{if(document.documentElement.classList.contains('kb')&&e.target.matches('dialog input'))e.target.scrollIntoView({block:'center'})})}
 const UPDATES=[
+['2.18','December 29, 2026',['Full screen buttons no longer make the browser full screen','The back button closes full screen','The bird name box stays above the keyboard']],
 ['2.17','December 29, 2026',['Radar clouds keep moving when the satellite pictures run late','Scene clouds drift a little faster on calm days']],
 ['2.16','December 29, 2026',['Pixel scenes have twice the detail in full screen']],
 ['2.15','December 29, 2026',['Radar frame rate can be picked in Settings']],

@@ -33,7 +33,7 @@ Repo → **Settings** → **Pages** → Source: **Deploy from a branch** → Bra
 - **Wind** draws small arrows on and around rain and snow that show which way it's moving. Longer is faster. The direction is measured from the radar and satellite pictures, with the forecast wind about 2 miles up filling in when there's too little rain to measure. Wind on the ground can blow a different way; that's under **Right now** in the forecast. Tap the map for the speed.
 - Tap anywhere on the map to see what's falling there, plus any warning or storm at that spot.
 - Rain runs green to red, snow is blue, ice is pink. The color key stays open at the bottom; tap **Key** to hide it.
-- On wide screens, drag the bar between the forecast and the radar to resize them. **Full screen** hides everything but the radar. The scene has its own full screen button.
+- On wide screens, drag the bar between the forecast and the radar to resize them. **Full screen** hides everything but the radar. The scene has its own full screen button. Both fill the app's window, not the whole browser, and your phone's back button closes them.
 - The speed button goes 0.5x, 1x, 2x, 4x. Views you've already loaded are kept for a while, so zooming back is instant.
 - **+** and **−** zoom, **Default** goes back to the normal zoom, and **My Location** goes back to you.
 
