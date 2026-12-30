@@ -30,7 +30,7 @@ Repo → **Settings** → **Pages** → Source: **Deploy from a branch** → Bra
   - **Satellite:** photos of the land, and clouds that move with the radar.
   - **Also on the map:** warnings, storm cells, storm reports, radar stations, range rings and county lines.
 - A small **Loading radar** or **Updating radar** badge shows while new pictures come in. A rough version plays first, then it sharpens. You can keep using the map.
-- **Wind** draws small arrows on and around rain and snow that show which way it's moving. Longer is faster. The direction is measured from the radar and satellite pictures, with the forecast wind about 2 miles up filling in when there's too little rain to measure. Wind on the ground can blow a different way; that's under **Right now** in the forecast. Tap the map for the speed.
+- **Wind** draws small arrows on rain and snow that show which way it's moving. The arrows stay put on the map and only show through where it's raining or snowing. Longer is faster. The direction is measured from the radar and satellite pictures, with the forecast wind about 2 miles up filling in when there's too little rain to measure. Wind on the ground can blow a different way; that's under **Right now** in the forecast. Tap the map for the speed.
 - Tap anywhere on the map to see what's falling there, plus any warning or storm at that spot.
 - Rain runs green to red, snow is blue, ice is pink. The color key stays open at the bottom; tap **Key** to hide it.
 - On wide screens, drag the bar between the forecast and the radar to resize them. **Full screen** hides everything but the radar. The scene has its own full screen button. Both fill the app's window, not the whole browser, and your phone's back button closes them.
@@ -43,7 +43,9 @@ The scene and the words under the temperature follow the radar right over you, n
 ## Scenes and birds
 Pick a scene in **Settings**: Home, City, Rooftops, Forest, Cave or Ocean. **Surprise me** changes it every hour. Your real weather, sun and season play in all of them.
 
-The same three birds live in every scene. On dry days they fly, land, sing, hop, peck, preen and chase each other. About every 30 seconds two of them talk, about the real forecast, where they are, or where they just were. High wind makes them nervous. In rain, snow or fog they hide and only their words show, except in the cave, where it's dry. At night they sleep. During a real warning they only say **!**.
+Snow builds up in patches and covers everything after about an hour (sooner when it's heavy). It stays while it's freezing and melts when it warms up. The app works out how long it has been snowing from the radar and the forecast service, up to 6 hours back. Overcast, rain and snow fill the sky with solid gray cloud.
+
+The same three birds live in every scene. On dry days they fly, land, sing, hop, peck, preen and chase each other. About every 30 seconds two of them talk, about the real forecast, where they are, or where they just were. High wind makes them nervous. In rain, snow or fog they hide and only their words show, except in the cave, where it's dry. At night they sleep. After a snowfall they hop around on the ground and leave footprints. During a real warning they only say **!**.
 
 - **Names:** tap a bird to name it, or use **Settings**. Names stay on your device.
 - **Bird sounds** start off. Turn them on in **Settings**.
@@ -57,6 +59,8 @@ The same three birds live in every scene. On dry days they fly, land, sing, hop,
 - The scene draws at 20 frames a second at most. In full screen the pixel scenes use twice as many dots; if a device can't keep up, they go back to the simpler version until the app is opened again. The radar and map draw at 40, or pick 20, 30, 40 or 60 in **Settings › Radar frame rate**. Neither one draws while it's off screen.
 
 ## Rain in the next 30 minutes
+Tap a day in the 7-day list for a short summary, rain and snow amounts, wind, UV and sun times. The first three days give hours. After that it only says morning, afternoon or evening, because a forecast isn't that exact so far out.
+
 The graph at the top of the forecast shows how hard rain, snow or ice may fall over the next 15, 30 or 60 minutes: light, moderate or heavy. Pick the length in **Settings › Rain and snow graph**. A flat line at the bottom means it should stay dry. If there's no line at all, the graph is waiting on the radar and says why. It comes from sliding the newest radar picture along the way the storm is moving, and the surface moves like water because it's an estimate, not a measurement.
 
 A dashed line marks the minute it drops below freezing, if that happens inside the graph. A sentence under the graph warns about ice when something is falling near freezing, or when the ground may still be wet from the last 6 hours and it's freezing or about to. It goes by air temperature, so roads and bridges can freeze sooner or later than it says.
